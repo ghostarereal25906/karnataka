@@ -1,0 +1,190 @@
+import React, { useState } from 'react';
+import { PrizeNumbers, PrizeCategory, DrawInfo } from '../types/lottery';
+import { format4Digits } from '../utils/lotteryGenerator';
+import { formatClipboardText, copyToClipboard } from '../utils/clipboardHelper';
+import { ClipboardCopy, Check, AlertCircle } from 'lucide-react';
+
+interface QuickEditViewProps {
+  drawInfo: DrawInfo;
+  prizeNumbers: PrizeNumbers;
+  onUpdateNumber: (category: PrizeCategory, index: number, newValue: string) => void;
+  onCopySuccess: () => void;
+}
+
+export const QuickEditView: React.FC<QuickEditViewProps> = ({
+  drawInfo,
+  prizeNumbers,
+  onUpdateNumber,
+  onCopySuccess,
+}) => {
+  const [copying, setCopying] = useState(false);
+  const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
+
+  const handleInputChange = (
+    category: PrizeCategory,
+    index: number,
+    value: string
+  ) => {
+    // Only numbers, max 4 digits
+    const cleaned = value.replace(/\D/g, '').slice(0, 4);
+    onUpdateNumber(category, index, cleaned);
+  };
+
+  const handleBlur = (
+    category: PrizeCategory,
+    index: number,
+    currentValue: string
+  ) => {
+    // If not empty, pad to 4 digits
+    if (currentValue.length > 0) {
+      const padded = format4Digits(currentValue);
+      onUpdateNumber(category, index, padded);
+    }
+  };
+
+  const handleCopyAll = async () => {
+    setCopying(true);
+    const text = formatClipboardText(drawInfo, prizeNumbers);
+    const success = await copyToClipboard(text);
+    setCopying(false);
+
+    if (success) {
+      setCopyFeedback('All numbers copied to clipboard successfully!');
+      onCopySuccess();
+      setTimeout(() => setCopyFeedback(null), 3000);
+    } else {
+      setCopyFeedback('Unable to copy. Please allow clipboard permissions.');
+      setTimeout(() => setCopyFeedback(null), 3000);
+    }
+  };
+
+  return (
+    <div className="w-full max-w-2xl mx-auto bg-white rounded-3xl p-5 sm:p-8 shadow-2xl text-slate-900 border border-purple-100 space-y-6">
+      {/* Title */}
+      <div>
+        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+          Quick Edit View
+        </h2>
+        <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
+          Changes made here instantly update the ticket preview and downloadable image.
+        </p>
+      </div>
+
+      {/* 2nd Prize Numbers (5 columns x 2 rows) */}
+      <div className="space-y-2">
+        <h3 className="text-base sm:text-lg font-black text-red-600">
+          2nd Prize Numbers (5 columns × 2 rows)
+        </h3>
+        <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
+          {prizeNumbers.secondPrize.map((num, idx) => (
+            <input
+              key={`quick-2nd-${idx}`}
+              type="text"
+              value={num}
+              maxLength={4}
+              onChange={(e) => handleInputChange('second', idx, e.target.value)}
+              onBlur={() => handleBlur('second', idx, num)}
+              placeholder="0000"
+              className="w-full py-2 px-1 text-center font-mono font-bold text-sm sm:text-base text-blue-700 bg-blue-50/50 hover:bg-blue-50/80 focus:bg-white rounded-lg border-2 border-blue-500 focus:border-blue-700 focus:ring-2 focus:ring-blue-300 outline-none transition-all shadow-xs"
+              title={`2nd Prize #${idx + 1}`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* 3rd Prize Numbers (5 columns x 2 rows) */}
+      <div className="space-y-2">
+        <h3 className="text-base sm:text-lg font-black text-slate-400">
+          3rd Prize Numbers (5 columns × 2 rows)
+        </h3>
+        <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
+          {prizeNumbers.thirdPrize.map((num, idx) => (
+            <input
+              key={`quick-3rd-${idx}`}
+              type="text"
+              value={num}
+              maxLength={4}
+              onChange={(e) => handleInputChange('third', idx, e.target.value)}
+              onBlur={() => handleBlur('third', idx, num)}
+              placeholder="0000"
+              className="w-full py-2 px-1 text-center font-mono font-bold text-sm sm:text-base text-blue-700 bg-blue-50/50 hover:bg-blue-50/80 focus:bg-white rounded-lg border-2 border-blue-500 focus:border-blue-700 focus:ring-2 focus:ring-blue-300 outline-none transition-all shadow-xs"
+              title={`3rd Prize #${idx + 1}`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* 4th Prize Numbers (5 columns x 2 rows) */}
+      <div className="space-y-2">
+        <h3 className="text-base sm:text-lg font-black text-indigo-600">
+          4th Prize Numbers (5 columns × 2 rows)
+        </h3>
+        <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
+          {prizeNumbers.fourthPrize.map((num, idx) => (
+            <input
+              key={`quick-4th-${idx}`}
+              type="text"
+              value={num}
+              maxLength={4}
+              onChange={(e) => handleInputChange('fourth', idx, e.target.value)}
+              onBlur={() => handleBlur('fourth', idx, num)}
+              placeholder="0000"
+              className="w-full py-2 px-1 text-center font-mono font-bold text-sm sm:text-base text-blue-700 bg-blue-50/50 hover:bg-blue-50/80 focus:bg-white rounded-lg border-2 border-blue-500 focus:border-blue-700 focus:ring-2 focus:ring-blue-300 outline-none transition-all shadow-xs"
+              title={`4th Prize #${idx + 1}`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* 5th Prize Numbers (10 rows x 10 columns) */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-1">
+          <h3 className="text-base sm:text-lg font-black text-blue-600">
+            5th Prize Numbers (10 rows × 10 columns, 1 from each 100 range)
+          </h3>
+          <span className="text-xs font-semibold text-slate-500">
+            Total: 100 numbers
+          </span>
+        </div>
+
+        <div className="overflow-x-auto pb-1">
+          <div className="grid grid-cols-10 gap-1 sm:gap-1.5 min-w-[500px]">
+            {prizeNumbers.fifthPrize.map((num, idx) => (
+              <input
+                key={`quick-5th-${idx}`}
+                type="text"
+                value={num}
+                maxLength={4}
+                onChange={(e) => handleInputChange('fifth', idx, e.target.value)}
+                onBlur={() => handleBlur('fifth', idx, num)}
+                placeholder="0000"
+                className="w-full py-1.5 px-0.5 text-center font-mono font-bold text-xs sm:text-sm text-blue-800 bg-blue-50/40 hover:bg-blue-50 focus:bg-white rounded-md border border-blue-400 focus:border-blue-600 focus:ring-1 focus:ring-blue-400 outline-none transition-all shadow-2xs"
+                title={`Group ${idx + 1}: ${String(idx * 100).padStart(4, '0')} - ${String(idx * 100 + 99).padStart(4, '0')}`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Copy Feedback Toast */}
+      {copyFeedback && (
+        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-sm font-semibold flex items-center space-x-2 animate-fade-in">
+          <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>{copyFeedback}</span>
+        </div>
+      )}
+
+      {/* COPY ALL NUMBERS BUTTON */}
+      <div className="pt-2">
+        <button
+          onClick={handleCopyAll}
+          disabled={copying}
+          className="w-full py-4 px-6 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg rounded-2xl shadow-lg shadow-emerald-700/30 transition-all flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
+        >
+          <ClipboardCopy className="w-5 h-5" />
+          <span>{copying ? 'Copying...' : '📋 Copy All Numbers'}</span>
+        </button>
+      </div>
+    </div>
+  );
+};
