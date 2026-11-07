@@ -85,7 +85,7 @@ export async function drawTicketToCanvas(
   ctx.fillStyle = '#000000';
   ctx.textAlign = 'left';
   ctx.font = '900 24px Arial, sans-serif';
-  ctx.fillText(winnerSuffix, 672, 550);
+  ctx.fillText(winnerSuffix, 680, 554);
 
   // 7. 2nd Prize Numbers (10 numbers in 5 cols x 2 rows, natural black ink)
   ctx.textAlign = 'center';

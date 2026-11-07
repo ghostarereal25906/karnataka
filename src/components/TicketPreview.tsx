@@ -196,7 +196,10 @@ export const TicketPreview: React.FC<TicketPreviewProps> = ({
               </button>
             </div>
           ) : (
-            <span className="text-[#dc2626] font-black font-mono text-sm sm:text-2xl tracking-wider">
+            <span
+              style={{ fontFamily: 'Impact, "Arial Black", sans-serif' }}
+              className="text-[#dc2626] font-black text-base sm:text-3xl tracking-wider leading-none"
+            >
               {drawInfo.firstPrizeWinner || '86B 59289'}
             </span>
           )}
@@ -205,12 +208,13 @@ export const TicketPreview: React.FC<TicketPreviewProps> = ({
         {/* 5. Cons. Prize line suffix (cleanly right next to 'Seller ₹ 500/-') */}
         <div
           style={{
-            top: '30.6%',
-            left: '54.2%',
-            width: '7.5%',
-            height: '2.0%',
+            top: '30.8%',
+            left: '54.8%',
+            width: '8.5%',
+            height: '2.4%',
+            fontFamily: 'Impact, "Arial Black", Arial, sans-serif',
           }}
-          className="absolute flex items-center justify-start pointer-events-none font-black text-[10px] sm:text-sm text-black bg-transparent"
+          className="absolute flex items-center justify-start pointer-events-none font-black text-[10px] sm:text-base text-black bg-transparent"
         >
           {(() => {
             const parts = (drawInfo.firstPrizeWinner || '').trim().split(' ');
