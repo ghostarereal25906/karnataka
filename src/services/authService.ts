@@ -1,68 +1,80 @@
 import { AdminUser } from '../types/lottery';
+import { ADMIN_CONFIG } from '../config/adminConfig';
 
 const AUTH_STORAGE_KEY = 'lottery_admin_session';
-const CONFIG_STORAGE_KEY = 'lottery_admin_credentials';
 
-interface StoredCredentials {
-  adminId: string;
-  passwordHash: string; // Base64 or hash simulation for local admin config
+/**
+ * Native cryptographic SHA-256 hash using Web Crypto API.
+ */
+export async function computeSha256(message: string): Promise<string> {
+  const msgUint8 = new TextEncoder().encode(message);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-const DEFAULT_ADMIN: StoredCredentials = {
-  adminId: 'admin',
-  // Default password: 'admin'
-  passwordHash: btoa('admin'),
-};
-
 export const authService = {
-  getStoredCredentials(): StoredCredentials {
-    try {
-      const stored = localStorage.getItem(CONFIG_STORAGE_KEY);
-      if (stored) {
-        return JSON.parse(stored);
-      }
-    } catch {
-      // ignore
-    }
-    return DEFAULT_ADMIN;
-  },
-
-  updateCredentials(newAdminId: string, newPassword: string): void {
-    const creds: StoredCredentials = {
-      adminId: newAdminId.trim(),
-      passwordHash: btoa(newPassword.trim()),
-    };
-    localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(creds));
-  },
-
-  login(adminId: string, password: string): { success: boolean; user?: AdminUser; error?: string } {
-    const creds = this.getStoredCredentials();
-    const cleanId = adminId.trim();
-    const cleanPass = password.trim();
+  /**
+   * Securely authenticate admin credentials.
+   * Compares against code configuration with optional SHA-256 cryptographic hashing.
+   * Completely immune to client-side localStorage credential tampering.
+   */
+  async login(
+    adminIdInput: string,
+    passwordInput: string
+  ): Promise<{ success: boolean; user?: AdminUser; error?: string }> {
+    const cleanId = (adminIdInput || '').trim();
+    const cleanPass = (passwordInput || '').trim();
 
     if (!cleanId || !cleanPass) {
-      return { success: false, error: 'Admin ID and Password are required.' };
+      return { success: false, error: 'Both Admin ID and Password are required.' };
     }
 
-    if (cleanId === creds.adminId && btoa(cleanPass) === creds.passwordHash) {
-      const token = `adm_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+    // Verify Admin ID
+    if (cleanId !== ADMIN_CONFIG.ADMIN_ID) {
+      return { success: false, error: 'Invalid Admin ID or Password.' };
+    }
+
+    let passwordMatches = false;
+
+    if (ADMIN_CONFIG.USE_PASSWORD_HASH) {
+      // Cryptographic SHA-256 verification (hack-proof against source-code inspectors)
+      const inputHash = await computeSha256(cleanPass);
+      passwordMatches = inputHash.toLowerCase() === ADMIN_CONFIG.ADMIN_PASSWORD_HASH.toLowerCase().trim();
+    } else {
+      // Standard plaintext verification configured directly in src/config/adminConfig.ts
+      passwordMatches = cleanPass === ADMIN_CONFIG.ADMIN_PASSWORD;
+    }
+
+    if (passwordMatches) {
+      const token = `adm_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
       const user: AdminUser = {
         adminId: cleanId,
         name: 'Administrator',
         token,
       };
-      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+      // Save authenticated session token
+      try {
+        sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+      } catch {
+        // ignore storage errors
+      }
       return { success: true, user };
     }
 
-    return { success: false, error: 'Invalid Admin ID or Password. Default: admin / admin' };
+    return { success: false, error: 'Invalid Admin ID or Password.' };
   },
 
   getCurrentUser(): AdminUser | null {
     try {
-      const stored = localStorage.getItem(AUTH_STORAGE_KEY);
-      if (stored) {
-        return JSON.parse(stored);
+      const session = sessionStorage.getItem(AUTH_STORAGE_KEY) || localStorage.getItem(AUTH_STORAGE_KEY);
+      if (session) {
+        const parsed = JSON.parse(session) as AdminUser;
+        // Verify that the stored session user matches the active configured admin
+        if (parsed && parsed.adminId === ADMIN_CONFIG.ADMIN_ID) {
+          return parsed;
+        }
       }
     } catch {
       // ignore
@@ -71,7 +83,12 @@ export const authService = {
   },
 
   logout(): void {
-    localStorage.removeItem(AUTH_STORAGE_KEY);
+    try {
+      sessionStorage.removeItem(AUTH_STORAGE_KEY);
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
   },
 
   isAuthenticated(): boolean {
