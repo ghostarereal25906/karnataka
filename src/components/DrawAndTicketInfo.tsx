@@ -24,8 +24,7 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
   };
 
   const handleTimeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = e.target.value as '2:00 PM' | '6:00 PM' | '9:00 PM';
-    setDrawInfo((prev) => ({ ...prev, time: val }));
+    setDrawInfo((prev) => ({ ...prev, time: e.target.value }));
   };
 
   const handleDrawNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -95,15 +94,15 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
                 <span>Time:</span>
               </div>
 
-              <div className="min-w-[140px]">
+              <div className="min-w-[160px]">
                 <select
                   value={drawInfo.time}
                   onChange={handleTimeChange}
                   className="w-full bg-white text-gray-900 font-bold text-sm px-4 py-2 rounded-xl border border-purple-200 outline-none focus:ring-2 focus:ring-pink-400 cursor-pointer shadow-sm"
                 >
-                  <option value="6:00 PM">6:00 PM (Official)</option>
-                  <option value="2:00 PM">2:00 PM</option>
-                  <option value="9:00 PM">9:00 PM</option>
+                  <option value="">-- Select Time --</option>
+                  <option value="9:00 AM">9:00 AM (9 AM)</option>
+                  <option value="8:00 PM">8:00 PM (8 PM)</option>
                 </select>
               </div>
             </div>

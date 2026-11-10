@@ -1,6 +1,6 @@
 export interface DrawInfo {
   date: string; // YYYY-MM-DD
-  time: '2:00 PM' | '6:00 PM' | '9:00 PM';
+  time: string; // e.g. '1:00 PM', '2:00 PM', '6:00 PM', '8:00 PM', '9:00 PM' or ''
   drawNumber: string;
   firstPrizeWinner: string;
 }

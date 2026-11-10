@@ -1,5 +1,5 @@
 import { DrawInfo, PrizeNumbers } from '../types/lottery';
-import { formatDateShort, formatDateDash } from './lotteryGenerator';
+import { formatDateShort, formatDateDash, extractHourNumber, formatTimeCapsule } from './lotteryGenerator';
 
 /**
  * Load image helper returning an HTMLImageElement promise
@@ -21,21 +21,32 @@ export async function drawTicketToCanvas(
   drawInfo: DrawInfo,
   prizeNumbers: PrizeNumbers
 ): Promise<HTMLCanvasElement> {
+  // Ensure custom font-faces are fully decoded and ready before rendering onto canvas
+  if (typeof document !== 'undefined' && document.fonts) {
+    try {
+      await document.fonts.ready;
+    } catch {
+      // Continue even if document.fonts.ready fails
+    }
+  }
+
   const canvas = document.createElement('canvas');
-  const width = 1240;
-  const height = 1754;
+  const width = 2481;
+  const height = 3509;
   canvas.width = width;
   canvas.height = height;
 
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
-  // 1. Draw the authentic template image
+  // 1. Draw the authentic North Sikkim template image
+  const templateSrc = '/assets/ticket_template_north.png';
+
   try {
-    const bgImage = await loadImage('/assets/ticket_template_clean.png');
+    const bgImage = await loadImage(templateSrc);
     ctx.drawImage(bgImage, 0, 0, width, height);
   } catch (err) {
-    console.warn('Could not load ticket_template_clean.png', err);
+    console.warn(`Could not load ${templateSrc}`, err);
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, width, height);
   }
@@ -44,132 +55,148 @@ export async function drawTicketToCanvas(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  const dateShort = formatDateShort(drawInfo.date) || '03/11/26';
-  const isDefaultDate = dateShort === '03/11/26';
-  const isDefaultDrawNo = (drawInfo.drawNumber || '').trim() === '57';
-  const is6PM = drawInfo.time === '6:00 PM';
+  const dateShort = formatDateShort(drawInfo.date);
+  const timeNum = extractHourNumber(drawInfo.time);
+  const cleanTimeBottom = formatTimeCapsule(drawInfo.time);
 
   // 2. Draw Number (inside gold oval to the right of the vertical divider)
-  // Only draw if changed from default '57'
-  if (!isDefaultDrawNo) {
+  if (drawInfo.drawNumber) {
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 34px "Arial Black", Arial, sans-serif';
-    ctx.fillText(drawInfo.drawNumber || '57', 612, 345);
+    ctx.font = '900 76px "ArialBlack", "Arial Black", sans-serif';
+    ctx.fillText(drawInfo.drawNumber, 1242, 674);
   }
 
   // 3. Date Top (inside burgundy oval)
-  // Only draw if changed from default '03/11/26'
-  if (!isDefaultDate) {
+  if (dateShort) {
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 36px Impact, "Arial Black", sans-serif';
-    ctx.fillText(dateShort, 828, 345);
+    ctx.font = '900 110px "Swiss721BTBlack", "ArialBlack", "Arial Black", sans-serif';
+    ctx.fillText(dateShort, 1672, 674);
   }
 
-  // 4. Time Badge (top-right wavy yellow box)
-  // Only paint if time is not default 6:00 PM
-  if (!is6PM) {
-    const timeNum = drawInfo.time.split(':')[0] || '2';
-    ctx.fillStyle = '#dc2626';
-    ctx.font = '900 88px Impact, "Arial Black", sans-serif';
-    ctx.fillText(timeNum, 1125, 130);
+  // 4. Time Badge (top-right wavy yellow box: hour digit on top + AM/PM below)
+  if (drawInfo.time) {
+    const isAM = drawInfo.time.toUpperCase().includes('AM');
+    const suffix = isAM ? 'AM' : 'PM';
+    const hour = timeNum || (isAM ? '9' : '8');
+
+    ctx.fillStyle = '#ff0000';
+    // Hour digit
+    ctx.font = '900 145px "ArialBlack", "Arial Black", sans-serif';
+    ctx.fillText(hour, 2265, 230);
+
+    // AM/PM suffix
+    ctx.font = '900 115px "ArialBlack", "Arial Black", sans-serif';
+    ctx.fillText(suffix, 2265, 345);
   }
 
   // 5. 1st Prize Winner Number (inside white scalloped badge, natural red ink)
-  ctx.fillStyle = '#dc2626';
-  ctx.font = '900 52px Impact, "Arial Black", sans-serif';
-  ctx.fillText(drawInfo.firstPrizeWinner || '86B 59289', 772, 426);
+  if (drawInfo.firstPrizeWinner) {
+    ctx.fillStyle = '#ff0000';
+    ctx.font = '900 139px "ArialBlack", "Arial Black", sans-serif';
+    ctx.fillText(drawInfo.firstPrizeWinner, 1549, 854);
+  }
 
   // 6. Cons. Prize Winner Suffix (cleanly placed next to 'Seller ₹ 500/-')
-  const parts = (drawInfo.firstPrizeWinner || '').trim().split(' ');
-  const winnerSuffix = parts.length > 1 ? parts[parts.length - 1] : parts[0] || '59289';
-  ctx.fillStyle = '#000000';
-  ctx.textAlign = 'left';
-  ctx.font = '900 24px Arial, sans-serif';
-  ctx.fillText(winnerSuffix, 680, 554);
+  if (drawInfo.firstPrizeWinner) {
+    const parts = (drawInfo.firstPrizeWinner || '').trim().split(' ');
+    const winnerSuffix = parts.length > 1 ? parts[parts.length - 1] : parts[0];
+    ctx.fillStyle = '#000000';
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 76px "ArialRoundedMTBold", "Arial Rounded MT Bold", sans-serif';
+    ctx.fillText(winnerSuffix, 1351, 1108);
+  }
 
-  // 7. 2nd Prize Numbers (10 numbers in 5 cols x 2 rows, natural black ink)
+  // 7. 2nd Prize Numbers (10 numbers in 5 cols x 2 rows, authentic bold ink)
   ctx.textAlign = 'center';
   ctx.fillStyle = '#000000';
-  ctx.font = '900 30px Impact, "Arial Black", monospace';
-  const startX = 524;
-  const colStep = (1176 - 524) / 5;
+  ctx.font = '900 72px "ArialRoundedMTBold", "Arial Black", sans-serif';
+  const prizeColCenters = [1157, 1424, 1690, 1956, 2220];
 
   for (let i = 0; i < 10; i++) {
     const c = i % 5;
     const r = Math.floor(i / 5);
-    const x = startX + (c + 0.5) * colStep;
-    const y = r === 0 ? 620 : 658;
+    const x = prizeColCenters[c];
+    const y = r === 0 ? 1234 : 1312;
     const val = prizeNumbers.secondPrize[i] || '-----';
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = '#000000';
+    ctx.strokeText(val, x, y);
     ctx.fillText(val, x, y);
   }
 
-  // 8. 3rd Prize Numbers (10 numbers in 5 cols x 2 rows, natural black ink)
+  // 8. 3rd Prize Numbers (10 numbers in 5 cols x 2 rows, authentic bold ink)
   for (let i = 0; i < 10; i++) {
     const c = i % 5;
     const r = Math.floor(i / 5);
-    const x = startX + (c + 0.5) * colStep;
-    const y = r === 0 ? 725 : 763;
+    const x = prizeColCenters[c];
+    const y = r === 0 ? 1440 : 1521;
     const val = prizeNumbers.thirdPrize[i] || '----';
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = '#000000';
+    ctx.strokeText(val, x, y);
     ctx.fillText(val, x, y);
   }
 
-  // 9. 4th Prize Numbers (10 numbers in 5 cols x 2 rows, natural black ink)
+  // 9. 4th Prize Numbers (10 numbers in 5 cols x 2 rows, authentic bold ink)
   for (let i = 0; i < 10; i++) {
     const c = i % 5;
     const r = Math.floor(i / 5);
-    const x = startX + (c + 0.5) * colStep;
-    const y = r === 0 ? 830 : 868;
+    const x = prizeColCenters[c];
+    const y = r === 0 ? 1636 : 1717;
     const val = prizeNumbers.fourthPrize[i] || '----';
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = '#000000';
+    ctx.strokeText(val, x, y);
     ctx.fillText(val, x, y);
   }
 
-  // 10. 5th Prize Numbers (100 numbers in 10 cols x 10 rows, natural black ink)
-  const gridX = 42;
-  const gridW = 1196 - 42;
-  const colW5th = gridW / 10;
-  const gridY = 1350;
-  const rowH5th = (1662 - 1350) / 10;
+  // 10. 5th Prize Numbers (100 numbers in 10 cols x 10 rows, authentic bold ink)
+  const colCenters5th = [167, 404, 641, 878, 1115, 1352, 1589, 1827, 2064, 2301];
+  const rowCenters5th = [2752, 2812, 2871, 2931, 2990, 3050, 3109, 3169, 3228, 3288];
 
-  ctx.font = '900 24px Impact, "Arial Black", monospace';
+  ctx.font = '900 52px "ArialRoundedMTBold", "Arial Black", sans-serif';
   for (let idx = 0; idx < 100; idx++) {
     const c = Math.floor(idx / 10);
     const r = idx % 10;
-    const x = gridX + (c + 0.5) * colW5th;
-    const y = gridY + (r + 0.68) * rowH5th;
+    const x = colCenters5th[c];
+    const y = rowCenters5th[r];
     const val = prizeNumbers.fifthPrize[idx] || '----';
+    ctx.lineWidth = 0.8;
+    ctx.strokeStyle = '#000000';
+    ctx.strokeText(val, x, y);
     ctx.fillText(val, x, y);
   }
 
-  // 11. Bottom Banner (only paint if changed from default)
-  if (!isDefaultDate) {
-    ctx.fillStyle = '#fff000';
-    ctx.font = '900 40px Impact, "Arial Black", sans-serif';
-    ctx.fillText(dateShort, 142, 1690);
-    ctx.fillText(dateShort, 1077, 1690);
+  // 11. Bottom Banner Dates (pure yellow #ffff00)
+  if (dateShort) {
+    ctx.fillStyle = '#ffff00';
+    ctx.font = '900 88px "Swiss721BTBlack", "ArialBlack", "Arial Black", sans-serif';
+    ctx.fillText(dateShort, 305, 3387);
+    ctx.fillText(dateShort, 2157, 3387);
   }
 
-  if (!is6PM) {
+  // 12. Bottom Banner Time (pure dark navy #002f6c inside capsule)
+  if (cleanTimeBottom) {
     ctx.fillStyle = '#002f6c';
-    const cleanTime = drawInfo.time.includes('2:00') ? '2 PM' : '9 PM';
-    ctx.fillText(cleanTime, 597, 1690);
+    ctx.font = '900 86px "ArialBlack", "Arial Black", sans-serif';
+    ctx.fillText(cleanTimeBottom, 1250, 3399);
   }
 
   return canvas;
 }
 
 /**
- * Trigger download of the lottery ticket image as a sharp PNG file.
+ * Trigger download of the lottery ticket image as a razor-sharp PNG file.
  */
-export async function downloadTicketImage(drawInfo: DrawInfo, prizeNumbers: PrizeNumbers): Promise<void> {
+export async function downloadTicketImage(
+  drawInfo: DrawInfo,
+  prizeNumbers: PrizeNumbers
+): Promise<void> {
   const canvas = await drawTicketToCanvas(drawInfo, prizeNumbers);
   const dataUrl = canvas.toDataURL('image/png', 1.0);
 
   const dateStr = formatDateDash(drawInfo.date) || 'DD-MM-YYYY';
-  const cleanTimeStr = drawInfo.time.includes('6:00')
-    ? '6PM'
-    : drawInfo.time.includes('2:00')
-    ? '2PM'
-    : '9PM';
+  const cleanTimeStr = formatTimeCapsule(drawInfo.time).replace(/\s+/g, '') || 'DRAW';
   const filename = `Official_Lottery_Ticket_${dateStr}_${cleanTimeStr}.png`;
 
   const link = document.createElement('a');

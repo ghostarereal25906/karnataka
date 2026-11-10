@@ -1,1 +1,75 @@
 @import "tailwindcss";
+
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'ArialRoundedMTBold';
+  src: url('/fonts/ArialRoundedMTBold.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'ArialRoundedMTBold';
+  src: url('/fonts/ArialRoundedMTBold.ttf') format('truetype');
+  font-weight: bold;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'ArialRoundedMTBold';
+  src: url('/fonts/ArialRoundedMTBold.ttf') format('truetype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'ArialBlack';
+  src: url('/fonts/ArialBlack.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'ArialBlack';
+  src: url('/fonts/ArialBlack.ttf') format('truetype');
+  font-weight: bold;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'ArialBlack';
+  src: url('/fonts/ArialBlack.ttf') format('truetype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Swiss721BTBlack';
+  src: url('/fonts/Swiss721BTBlack.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Swiss721BTBlack';
+  src: url('/fonts/Swiss721BTBlack.ttf') format('truetype');
+  font-weight: bold;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Swiss721BTBlack';
+  src: url('/fonts/Swiss721BTBlack.ttf') format('truetype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: block;
+}

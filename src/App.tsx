@@ -32,7 +32,7 @@ export default function App() {
   // Prize Numbers State initialized with user's exact ticket image numbers
   const [prizeNumbers, setPrizeNumbers] = useState<PrizeNumbers>(INITIAL_PDF_PRIZE_NUMBERS);
 
-  const [hasGenerated, setHasGenerated] = useState(true);
+  const [hasGenerated, setHasGenerated] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
 
   // Validation Errors
@@ -67,12 +67,27 @@ export default function App() {
 
   const handleLoginSuccess = (authenticatedUser: AdminUser) => {
     setUser(authenticatedUser);
+    setDrawInfo({
+      date: new Date().toISOString().split('T')[0],
+      time: '',
+      drawNumber: '',
+      firstPrizeWinner: '',
+    });
+    setHasGenerated(false);
+    setValidationErrors({});
     addToast('success', `Welcome back, ${authenticatedUser.adminId}!`, 'Admin Signed In');
   };
 
   const handleLogout = () => {
     authService.logout();
     setUser(null);
+    setDrawInfo({
+      date: new Date().toISOString().split('T')[0],
+      time: '',
+      drawNumber: '',
+      firstPrizeWinner: '',
+    });
+    setHasGenerated(false);
     addToast('info', 'You have been logged out safely.', 'Signed Out');
   };
 
@@ -260,30 +275,49 @@ export default function App() {
 
         {/* 6. GENERATED TICKET PREVIEW (ON EXACT TICKET IMAGE WITH DIRECT INLINE EDITING) */}
         <section aria-label="Generated Ticket Preview">
-          <TicketPreview
-            drawInfo={drawInfo}
-            prizeNumbers={prizeNumbers}
-            onUpdateNumber={handleUpdateNumber}
-            onUpdateFirstPrize={handleUpdateFirstPrize}
-            onUpdateDrawNumber={handleUpdateDrawNumber}
-          />
+          {hasGenerated ? (
+            <TicketPreview
+              drawInfo={drawInfo}
+              prizeNumbers={prizeNumbers}
+              onUpdateNumber={handleUpdateNumber}
+              onUpdateFirstPrize={handleUpdateFirstPrize}
+              onUpdateDrawNumber={handleUpdateDrawNumber}
+            />
+          ) : (
+            <div className="w-full max-w-2xl mx-auto bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-8 sm:p-12 text-center shadow-xl shadow-purple-950/40">
+              <div className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-pink-500/20 to-purple-600/30 border border-pink-400/30 flex items-center justify-center text-4xl mb-4">
+                🎫
+              </div>
+              <h3 className="text-xl sm:text-2xl font-black text-white mb-2">
+                Lottery Ticket Not Generated Yet
+              </h3>
+              <p className="text-sm sm:text-base text-purple-200 max-w-md mx-auto mb-6">
+                Please enter the <strong>Draw Number</strong>, select <strong>Draw Time</strong>, enter the <strong>1st Prize Winner Number</strong>, and click <strong>🎲 GENERATE RANDOM NUMBERS</strong> above to produce and preview the official lottery ticket.
+              </p>
+              <div className="inline-flex items-center space-x-2 text-xs sm:text-sm font-semibold text-pink-300 bg-pink-500/10 border border-pink-500/20 px-4 py-2 rounded-full">
+                <span>Waiting for required inputs</span>
+              </div>
+            </div>
+          )}
         </section>
 
         {/* 7 & 8. QUICK EDIT VIEW & COPY ALL NUMBERS BUTTON */}
-        <section aria-label="Quick Edit View">
-          <QuickEditView
-            drawInfo={drawInfo}
-            prizeNumbers={prizeNumbers}
-            onUpdateNumber={handleUpdateNumber}
-            onCopySuccess={() => {
-              addToast(
-                'success',
-                'All draw and prize numbers copied in standard lottery format!',
-                'Copied to Clipboard'
-              );
-            }}
-          />
-        </section>
+        {hasGenerated && (
+          <section aria-label="Quick Edit View">
+            <QuickEditView
+              drawInfo={drawInfo}
+              prizeNumbers={prizeNumbers}
+              onUpdateNumber={handleUpdateNumber}
+              onCopySuccess={() => {
+                addToast(
+                  'success',
+                  'All draw and prize numbers copied in standard lottery format!',
+                  'Copied to Clipboard'
+                );
+              }}
+            />
+          </section>
+        )}
       </main>
 
       {/* Global Toast Notifications */}
