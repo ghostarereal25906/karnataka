@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { PrizeNumbers, PrizeCategory, DrawInfo } from '../types/lottery';
-import { format4Digits } from '../utils/lotteryGenerator';
 import { formatClipboardText, copyToClipboard } from '../utils/clipboardHelper';
 import { ClipboardCopy, Check, AlertCircle } from 'lucide-react';
 
@@ -20,13 +19,16 @@ export const QuickEditView: React.FC<QuickEditViewProps> = ({
   const [copying, setCopying] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
 
+  // The 2nd prize carries 5-digit numbers, every other prize cell carries 4
+  const digitCount = (category: PrizeCategory) => (category === 'second' ? 5 : 4);
+
   const handleInputChange = (
     category: PrizeCategory,
     index: number,
     value: string
   ) => {
-    // Only numbers, max 4 digits
-    const cleaned = value.replace(/\D/g, '').slice(0, 4);
+    // Keep digits only, truncated to the category's digit count
+    const cleaned = value.replace(/\D/g, '').slice(0, digitCount(category));
     onUpdateNumber(category, index, cleaned);
   };
 
@@ -35,9 +37,10 @@ export const QuickEditView: React.FC<QuickEditViewProps> = ({
     index: number,
     currentValue: string
   ) => {
-    // If not empty, pad to 4 digits
+    // If not empty, pad to the category's digit count
     if (currentValue.length > 0) {
-      const padded = format4Digits(currentValue);
+      const digits = digitCount(category);
+      const padded = currentValue.replace(/\D/g, '').padStart(digits, '0').slice(-digits);
       onUpdateNumber(category, index, padded);
     }
   };
@@ -81,10 +84,10 @@ export const QuickEditView: React.FC<QuickEditViewProps> = ({
               key={`quick-2nd-${idx}`}
               type="text"
               value={num}
-              maxLength={4}
+              maxLength={5}
               onChange={(e) => handleInputChange('second', idx, e.target.value)}
               onBlur={() => handleBlur('second', idx, num)}
-              placeholder="0000"
+              placeholder="00000"
               className="w-full py-2 px-1 text-center font-mono font-bold text-sm sm:text-base text-blue-700 bg-blue-50/50 hover:bg-blue-50/80 focus:bg-white rounded-lg border-2 border-blue-500 focus:border-blue-700 focus:ring-2 focus:ring-blue-300 outline-none transition-all shadow-xs"
               title={`2nd Prize #${idx + 1}`}
             />

@@ -1,5 +1,5 @@
 import { DrawInfo, PrizeNumbers } from '../types/lottery';
-import { formatDateShort, formatDateDash, extractHourNumber, formatTimeCapsule } from './lotteryGenerator';
+import { formatDateShort, formatDateDash, formatTimeCapsule, extractHourNumber } from './lotteryGenerator';
 
 /**
  * Load image helper returning an HTMLImageElement promise
@@ -39,8 +39,8 @@ export async function drawTicketToCanvas(
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
-  // 1. Draw the authentic North Sikkim template image
-  const templateSrc = '/assets/ticket_template_north.png';
+  // 1. Draw the authentic North Sikkim template image (blank capsule/badge shading)
+  const templateSrc = '/assets/ticket_template_north_clean.png';
 
   try {
     const bgImage = await loadImage(templateSrc);
@@ -53,24 +53,23 @@ export async function drawTicketToCanvas(
 
   // Common text settings
   ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
+  ctx.textBaseline = 'alphabetic';
 
   const dateShort = formatDateShort(drawInfo.date);
   const timeNum = extractHourNumber(drawInfo.time);
-  const cleanTimeBottom = formatTimeCapsule(drawInfo.time);
 
   // 2. Draw Number (inside gold oval to the right of the vertical divider)
   if (drawInfo.drawNumber) {
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 76px "ArialBlack", "Arial Black", sans-serif';
-    ctx.fillText(drawInfo.drawNumber, 1242, 674);
+    ctx.font = '900 78px "ArialBlack", "Arial Black", sans-serif';
+    ctx.fillText(drawInfo.drawNumber, 1253, 705);
   }
 
   // 3. Date Top (inside burgundy oval)
   if (dateShort) {
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 110px "Swiss721BTBlack", "ArialBlack", "Arial Black", sans-serif';
-    ctx.fillText(dateShort, 1672, 674);
+    ctx.font = '900 113px "ArialBlack", "Arial Black", sans-serif';
+    ctx.fillText(dateShort, 1672, 715);
   }
 
   // 4. Time Badge (top-right wavy yellow box: hour digit on top + AM/PM below)
@@ -80,20 +79,28 @@ export async function drawTicketToCanvas(
     const hour = timeNum || (isAM ? '9' : '8');
 
     ctx.fillStyle = '#ff0000';
-    // Hour digit
-    ctx.font = '900 145px "ArialBlack", "Arial Black", sans-serif';
-    ctx.fillText(hour, 2265, 230);
+    // Hour digit (the printed original carries these glyphs slightly widened)
+    ctx.save();
+    ctx.translate(2265, 316);
+    ctx.scale(1.12, 1);
+    ctx.font = '900 181px "ArialBlack", "Arial Black", sans-serif';
+    ctx.fillText(hour, 0, 0);
+    ctx.restore();
 
     // AM/PM suffix
-    ctx.font = '900 115px "ArialBlack", "Arial Black", sans-serif';
-    ctx.fillText(suffix, 2265, 345);
+    ctx.save();
+    ctx.translate(2265, 414);
+    ctx.scale(1.17, 1);
+    ctx.font = '900 106px "ArialBlack", "Arial Black", sans-serif';
+    ctx.fillText(suffix, 0, 0);
+    ctx.restore();
   }
 
   // 5. 1st Prize Winner Number (inside white scalloped badge, natural red ink)
   if (drawInfo.firstPrizeWinner) {
     ctx.fillStyle = '#ff0000';
-    ctx.font = '900 139px "ArialBlack", "Arial Black", sans-serif';
-    ctx.fillText(drawInfo.firstPrizeWinner, 1549, 854);
+    ctx.font = '900 140px "ArialBlack", "Arial Black", sans-serif';
+    ctx.fillText(drawInfo.firstPrizeWinner, 1548, 904);
   }
 
   // 6. Cons. Prize Winner Suffix (cleanly placed next to 'Seller ₹ 500/-')
@@ -102,64 +109,55 @@ export async function drawTicketToCanvas(
     const winnerSuffix = parts.length > 1 ? parts[parts.length - 1] : parts[0];
     ctx.fillStyle = '#000000';
     ctx.textAlign = 'left';
-    ctx.font = 'bold 76px "ArialRoundedMTBold", "Arial Rounded MT Bold", sans-serif';
-    ctx.fillText(winnerSuffix, 1351, 1108);
+    ctx.font = 'bold 79px "ArialRoundedMTBold", "Arial Rounded MT Bold", sans-serif';
+    ctx.fillText(winnerSuffix, 1347, 1137);
+    ctx.textAlign = 'center';
   }
 
-  // 7. 2nd Prize Numbers (10 numbers in 5 cols x 2 rows, authentic bold ink)
-  ctx.textAlign = 'center';
+  // 7-9. Prize rows. The 2nd prize row runs on a slightly wider column grid than the
+  // 3rd/4th rows, exactly as on the printed original.
   ctx.fillStyle = '#000000';
-  ctx.font = '900 72px "ArialRoundedMTBold", "Arial Black", sans-serif';
-  const prizeColCenters = [1157, 1424, 1690, 1956, 2220];
+  ctx.font = '900 74px "ArialRoundedMTBold", "Arial Black", sans-serif';
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = '#000000';
 
-  for (let i = 0; i < 10; i++) {
-    const c = i % 5;
-    const r = Math.floor(i / 5);
-    const x = prizeColCenters[c];
-    const y = r === 0 ? 1234 : 1312;
-    const val = prizeNumbers.secondPrize[i] || '-----';
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = '#000000';
-    ctx.strokeText(val, x, y);
-    ctx.fillText(val, x, y);
-  }
+  const secondPrizeColCenters = [1165, 1430, 1694, 1959, 2223];
+  const lowerPrizeColCenters = [1187, 1447, 1708, 1968, 2229];
 
-  // 8. 3rd Prize Numbers (10 numbers in 5 cols x 2 rows, authentic bold ink)
-  for (let i = 0; i < 10; i++) {
-    const c = i % 5;
-    const r = Math.floor(i / 5);
-    const x = prizeColCenters[c];
-    const y = r === 0 ? 1440 : 1521;
-    const val = prizeNumbers.thirdPrize[i] || '----';
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = '#000000';
-    ctx.strokeText(val, x, y);
-    ctx.fillText(val, x, y);
-  }
+  const drawPrizeRows = (
+    values: string[],
+    colCenters: number[],
+    baselines: number[],
+    placeholder: string
+  ) => {
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 5; col++) {
+        const val = values[row * 5 + col] || placeholder;
+        ctx.strokeText(val, colCenters[col], baselines[row]);
+        ctx.fillText(val, colCenters[col], baselines[row]);
+      }
+    }
+  };
 
-  // 9. 4th Prize Numbers (10 numbers in 5 cols x 2 rows, authentic bold ink)
-  for (let i = 0; i < 10; i++) {
-    const c = i % 5;
-    const r = Math.floor(i / 5);
-    const x = prizeColCenters[c];
-    const y = r === 0 ? 1636 : 1717;
-    const val = prizeNumbers.fourthPrize[i] || '----';
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = '#000000';
-    ctx.strokeText(val, x, y);
-    ctx.fillText(val, x, y);
-  }
+  // 2nd Prize Numbers (5 digits, wider column grid)
+  drawPrizeRows(prizeNumbers.secondPrize, secondPrizeColCenters, [1259, 1338], '-----');
+
+  // 3rd Prize Numbers (4 digits)
+  drawPrizeRows(prizeNumbers.thirdPrize, lowerPrizeColCenters, [1466, 1547], '----');
+
+  // 4th Prize Numbers (4 digits)
+  drawPrizeRows(prizeNumbers.fourthPrize, lowerPrizeColCenters, [1661, 1742], '----');
 
   // 10. 5th Prize Numbers (100 numbers in 10 cols x 10 rows, authentic bold ink)
-  const colCenters5th = [167, 404, 641, 878, 1115, 1352, 1589, 1827, 2064, 2301];
-  const rowCenters5th = [2752, 2812, 2871, 2931, 2990, 3050, 3109, 3169, 3228, 3288];
+  const colCenters5th = [175.5, 412.5, 649.5, 886.5, 1123.5, 1360.5, 1597.5, 1834.5, 2071.5, 2308.5];
+  const baselines5th = [2770, 2829, 2889, 2948, 3008, 3067, 3127, 3186, 3246, 3305];
 
   ctx.font = '900 52px "ArialRoundedMTBold", "Arial Black", sans-serif';
   for (let idx = 0; idx < 100; idx++) {
     const c = Math.floor(idx / 10);
     const r = idx % 10;
     const x = colCenters5th[c];
-    const y = rowCenters5th[r];
+    const y = baselines5th[r];
     const val = prizeNumbers.fifthPrize[idx] || '----';
     ctx.lineWidth = 0.8;
     ctx.strokeStyle = '#000000';
@@ -170,16 +168,42 @@ export async function drawTicketToCanvas(
   // 11. Bottom Banner Dates (pure yellow #ffff00)
   if (dateShort) {
     ctx.fillStyle = '#ffff00';
-    ctx.font = '900 88px "Swiss721BTBlack", "ArialBlack", "Arial Black", sans-serif';
-    ctx.fillText(dateShort, 305, 3387);
-    ctx.fillText(dateShort, 2157, 3387);
+    ctx.font = '900 89px "Swiss721BTBlack", "ArialBlack", "Arial Black", sans-serif';
+    ctx.fillText(dateShort, 313, 3416);
+    ctx.fillText(dateShort, 2156, 3416);
   }
 
-  // 12. Bottom Banner Time (pure dark navy #002f6c inside capsule)
-  if (cleanTimeBottom) {
-    ctx.fillStyle = '#002f6c';
-    ctx.font = '900 86px "ArialBlack", "Arial Black", sans-serif';
-    ctx.fillText(cleanTimeBottom, 1250, 3399);
+  // 12. Bottom Banner Time (navy hour with a smaller meridiem, centred inside the yellow capsule)
+  if (drawInfo.time) {
+    const isAM = drawInfo.time.toUpperCase().includes('AM');
+    const suffix = isAM ? 'AM' : 'PM';
+    const hour = timeNum || (isAM ? '9' : '8');
+
+    const capsuleCenterX = 1245;
+    const baselineY = 3420;
+    const gap = 4;
+
+    ctx.fillStyle = '#004e99';
+    ctx.font = '900 103px "ArialBlack", "Arial Black", sans-serif';
+    const hourAdvance = ctx.measureText(hour).width * 1.12;
+    ctx.font = '900 56px "ArialBlack", "Arial Black", sans-serif';
+    const suffixAdvance = ctx.measureText(suffix).width;
+
+    // Centre the whole "hour + meridiem" group on the capsule
+    const groupLeft = capsuleCenterX - (hourAdvance + gap + suffixAdvance) / 2;
+
+    ctx.save();
+    ctx.translate(groupLeft, baselineY);
+    ctx.scale(1.12, 1);
+    ctx.textAlign = 'left';
+    ctx.font = '900 103px "ArialBlack", "Arial Black", sans-serif';
+    ctx.fillText(hour, 0, 0);
+    ctx.restore();
+
+    ctx.textAlign = 'left';
+    ctx.font = '900 56px "ArialBlack", "Arial Black", sans-serif';
+    ctx.fillText(suffix, groupLeft + hourAdvance + gap, baselineY);
+    ctx.textAlign = 'center';
   }
 
   return canvas;

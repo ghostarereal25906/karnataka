@@ -100,6 +100,19 @@ export function generateUniqueRandomNumbers(count: number, min = 0, max = 9999):
 }
 
 /**
+ * Generate N unique 5-digit numbers between 10000 and 99999
+ */
+export function generateUniqueRandom5DigitNumbers(count: number): string[] {
+  const set = new Set<string>();
+
+  while (set.size < count) {
+    set.add(String(Math.floor(Math.random() * 90000) + 10000));
+  }
+
+  return Array.from(set);
+}
+
+/**
  * Generate 100 numbers for 5th prize according to the exact rule:
  * Group 1: 0000 - 0099
  * Group 2: 0100 - 0199
@@ -124,7 +137,7 @@ export function generate5thPrizeNumbers(): string[] {
  */
 export function generateAllPrizeNumbers(): PrizeNumbers {
   return {
-    secondPrize: generateUniqueRandomNumbers(10),
+    secondPrize: generateUniqueRandom5DigitNumbers(10),
     thirdPrize: generateUniqueRandomNumbers(10),
     fourthPrize: generateUniqueRandomNumbers(10),
     fifthPrize: generate5thPrizeNumbers(),
