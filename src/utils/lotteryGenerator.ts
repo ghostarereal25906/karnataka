@@ -113,22 +113,40 @@ export function generateUniqueRandom5DigitNumbers(count: number): string[] {
 }
 
 /**
- * Generate 100 numbers for 5th prize according to the exact rule:
- * Group 1: 0000 - 0099
- * Group 2: 0100 - 0199
- * ...
- * Group 100: 9900 - 9999
- * Exactly ONE random number from each hundred-number range.
+ * Generate the 100 numbers for the 5th prize.
+ *
+ * Mirrors the printed original: 100 distinct numbers drawn from 0000-9999 and
+ * sorted ascending, so the grid reads down each column and continues in the
+ * next one. Taking a plain random sample means the number of entries sharing a
+ * leading digit (0xxx, 1xxx, ...) is never fixed - some get 13, some get 4.
  */
 export function generate5thPrizeNumbers(): string[] {
-  const numbers: string[] = [];
-  for (let group = 0; group < 100; group++) {
-    const min = group * 100;
-    const offset = Math.floor(Math.random() * 100);
-    const val = min + offset;
-    numbers.push(format4Digits(val));
-  }
-  return numbers;
+  return generateUniqueRandomNumbers(100, 0, 9999).sort((a, b) => Number(a) - Number(b));
+}
+
+/**
+ * Sort one prize row ascending. A row only reorders once every cell holds a
+ * complete number, so a half-typed entry never jumps to another position.
+ */
+function sortOrderRow(values: string[], digits: number): string[] {
+  const complete = new RegExp(`^\\d{${digits}}$`);
+  if (!values.every((value) => complete.test(value))) return values;
+  return [...values].sort((a, b) => Number(a) - Number(b));
+}
+
+/**
+ * Normalise every prize row into ascending order.
+ * The 2nd/3rd/4th grids are drawn row-major and the 5th grid column-major, so
+ * sorting the arrays gives ascending order left-to-right and top-to-bottom.
+ */
+export function sortPrizeNumbers(numbers: PrizeNumbers): PrizeNumbers {
+  return {
+    ...numbers,
+    secondPrize: sortOrderRow(numbers.secondPrize, 5),
+    thirdPrize: sortOrderRow(numbers.thirdPrize, 4),
+    fourthPrize: sortOrderRow(numbers.fourthPrize, 4),
+    fifthPrize: sortOrderRow(numbers.fifthPrize, 4),
+  };
 }
 
 /**
@@ -136,12 +154,12 @@ export function generate5thPrizeNumbers(): string[] {
  * Notice: 1st Prize is NOT touched or generated here.
  */
 export function generateAllPrizeNumbers(): PrizeNumbers {
-  return {
+  return sortPrizeNumbers({
     secondPrize: generateUniqueRandom5DigitNumbers(10),
     thirdPrize: generateUniqueRandomNumbers(10),
     fourthPrize: generateUniqueRandomNumbers(10),
     fifthPrize: generate5thPrizeNumbers(),
-  };
+  });
 }
 
 /**

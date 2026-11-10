@@ -6,7 +6,7 @@ import { ClipboardCopy, Check, AlertCircle } from 'lucide-react';
 interface QuickEditViewProps {
   drawInfo: DrawInfo;
   prizeNumbers: PrizeNumbers;
-  onUpdateNumber: (category: PrizeCategory, index: number, newValue: string) => void;
+  onUpdateNumber: (category: PrizeCategory, index: number, newValue: string, commit?: boolean) => void;
   onCopySuccess: () => void;
 }
 
@@ -37,12 +37,13 @@ export const QuickEditView: React.FC<QuickEditViewProps> = ({
     index: number,
     currentValue: string
   ) => {
-    // If not empty, pad to the category's digit count
-    if (currentValue.length > 0) {
-      const digits = digitCount(category);
-      const padded = currentValue.replace(/\D/g, '').padStart(digits, '0').slice(-digits);
-      onUpdateNumber(category, index, padded);
-    }
+    const digits = digitCount(category);
+    // Empty cells stay empty; anything else is padded to a full number so the
+    // row can be re-sorted into ascending order.
+    const padded = currentValue.length > 0
+      ? currentValue.replace(/\D/g, '').padStart(digits, '0').slice(-digits)
+      : currentValue;
+    onUpdateNumber(category, index, padded, true);
   };
 
   const handleCopyAll = async () => {
@@ -70,6 +71,8 @@ export const QuickEditView: React.FC<QuickEditViewProps> = ({
         </h2>
         <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
           Changes made here instantly update the ticket preview and downloadable image.
+          The 2nd, 3rd, 4th and 5th prize numbers are kept in ascending order, reading
+          left to right and top to bottom.
         </p>
       </div>
 
@@ -143,7 +146,7 @@ export const QuickEditView: React.FC<QuickEditViewProps> = ({
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-1">
           <h3 className="text-base sm:text-lg font-black text-blue-600">
-            5th Prize Numbers (10 rows × 10 columns, 1 from each 100 range)
+            5th Prize Numbers (10 columns × 10 rows, ascending)
           </h3>
           <span className="text-xs font-semibold text-slate-500">
             Total: 100 numbers
@@ -151,7 +154,11 @@ export const QuickEditView: React.FC<QuickEditViewProps> = ({
         </div>
 
         <div className="overflow-x-auto pb-1">
-          <div className="grid grid-cols-10 gap-1 sm:gap-1.5 min-w-[500px]">
+          {/* Filled column-major so the grid reads exactly like the printed ticket */}
+          <div
+            className="grid gap-1 sm:gap-1.5 min-w-[500px]"
+            style={{ gridTemplateRows: 'repeat(10, minmax(0, 1fr))', gridAutoFlow: 'column' }}
+          >
             {prizeNumbers.fifthPrize.map((num, idx) => (
               <input
                 key={`quick-5th-${idx}`}
@@ -162,7 +169,7 @@ export const QuickEditView: React.FC<QuickEditViewProps> = ({
                 onBlur={() => handleBlur('fifth', idx, num)}
                 placeholder="0000"
                 className="w-full py-1.5 px-0.5 text-center font-mono font-bold text-xs sm:text-sm text-blue-800 bg-blue-50/40 hover:bg-blue-50 focus:bg-white rounded-md border border-blue-400 focus:border-blue-600 focus:ring-1 focus:ring-blue-400 outline-none transition-all shadow-2xs"
-                title={`Group ${idx + 1}: ${String(idx * 100).padStart(4, '0')} - ${String(idx * 100 + 99).padStart(4, '0')}`}
+                title={`5th Prize #${idx + 1}`}
               />
             ))}
           </div>

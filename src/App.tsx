@@ -14,6 +14,7 @@ import { authService } from './services/authService';
 import { DrawInfo, PrizeNumbers, PrizeCategory, AdminUser } from './types/lottery';
 import {
   generateAllPrizeNumbers,
+  sortPrizeNumbers,
   INITIAL_PDF_DRAW_INFO,
   INITIAL_PDF_PRIZE_NUMBERS,
 } from './utils/lotteryGenerator';
@@ -91,34 +92,27 @@ export default function App() {
     addToast('info', 'You have been logged out safely.', 'Signed Out');
   };
 
-  // Synchronized state updater for numbers
+  // Synchronized state updater for numbers. Passing commit = true (on blur)
+  // re-sorts the row so every prize reads in ascending order.
   const handleUpdateNumber = (
     category: PrizeCategory,
     index: number,
-    newValue: string
+    newValue: string,
+    commit = false
   ) => {
     setPrizeNumbers((prev) => {
-      if (category === 'second') {
-        const next = [...prev.secondPrize];
-        next[index] = newValue;
-        return { ...prev, secondPrize: next };
-      }
-      if (category === 'third') {
-        const next = [...prev.thirdPrize];
-        next[index] = newValue;
-        return { ...prev, thirdPrize: next };
-      }
-      if (category === 'fourth') {
-        const next = [...prev.fourthPrize];
-        next[index] = newValue;
-        return { ...prev, fourthPrize: next };
-      }
-      if (category === 'fifth') {
-        const next = [...prev.fifthPrize];
-        next[index] = newValue;
-        return { ...prev, fifthPrize: next };
-      }
-      return prev;
+      const next = { ...prev };
+      let row: string[] | null = null;
+
+      if (category === 'second') row = next.secondPrize = [...prev.secondPrize];
+      else if (category === 'third') row = next.thirdPrize = [...prev.thirdPrize];
+      else if (category === 'fourth') row = next.fourthPrize = [...prev.fourthPrize];
+      else if (category === 'fifth') row = next.fifthPrize = [...prev.fifthPrize];
+
+      if (!row) return prev;
+      row[index] = newValue;
+
+      return commit ? sortPrizeNumbers(next) : next;
     });
   };
 
@@ -180,7 +174,7 @@ export default function App() {
 
     addToast(
       'success',
-      'Fresh random numbers entered for 2nd, 3rd, 4th, and 5th prizes (100 numbers across 100 hundred-ranges).',
+      'Fresh random numbers entered for 2nd, 3rd, 4th, and 5th prizes (100 numbers in ascending order).',
       'Numbers Generated'
     );
   };
