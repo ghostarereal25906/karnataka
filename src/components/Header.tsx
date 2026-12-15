@@ -35,14 +35,14 @@ export const Header: React.FC<HeaderProps> = ({
             <div>
               <div className="flex items-center space-x-1.5">
                 <span className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-purple-100 to-pink-200 bg-clip-text text-transparent">
-                  North Sikkim Lotteries
+                  TRIPURA BUMPER LOTTERY
                 </span>
                 <span className="hidden sm:inline-block text-xs uppercase px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300 font-semibold border border-pink-500/30">
                   Admin
                 </span>
               </div>
               <p className="hidden md:block text-[11px] text-purple-300 font-medium -mt-0.5">
-                North Sikkim State Lotteries • Number Generator & Ticket Studio
+                TRIPURA BUMPER LOTTERY • Number Generator & Ticket Studio
               </p>
             </div>
           </div>

@@ -100,7 +100,7 @@ export const QuickEditView: React.FC<QuickEditViewProps> = ({
 
       {/* 3rd Prize Numbers (5 columns x 2 rows) */}
       <div className="space-y-2">
-        <h3 className="text-base sm:text-lg font-black text-slate-400">
+        <h3 className="text-base sm:text-lg font-black text-emerald-600">
           3rd Prize Numbers (5 columns × 2 rows)
         </h3>
         <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
@@ -146,7 +146,7 @@ export const QuickEditView: React.FC<QuickEditViewProps> = ({
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-1">
           <h3 className="text-base sm:text-lg font-black text-blue-600">
-            5th Prize Numbers (10 columns × 10 rows, ascending)
+            5th Prize Numbers (10 columns × 10 rows, ascending by thousands)
           </h3>
           <span className="text-xs font-semibold text-slate-500">
             Total: 100 numbers

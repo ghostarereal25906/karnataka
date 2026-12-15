@@ -66,12 +66,19 @@ export default function App() {
     setAuthChecked(true);
   }, []);
 
+  // Keep drawNumber locked to 'TRP' even across HMR/hot-reloads
+  useEffect(() => {
+    if (drawInfo.drawNumber !== 'TRP') {
+      setDrawInfo((prev) => ({ ...prev, drawNumber: 'TRP' }));
+    }
+  }, [drawInfo.drawNumber]);
+
   const handleLoginSuccess = (authenticatedUser: AdminUser) => {
     setUser(authenticatedUser);
     setDrawInfo({
       date: new Date().toISOString().split('T')[0],
       time: '',
-      drawNumber: '',
+      drawNumber: 'TRP',
       firstPrizeWinner: '',
     });
     setHasGenerated(false);
@@ -85,7 +92,7 @@ export default function App() {
     setDrawInfo({
       date: new Date().toISOString().split('T')[0],
       time: '',
-      drawNumber: '',
+      drawNumber: 'TRP',
       firstPrizeWinner: '',
     });
     setHasGenerated(false);
@@ -123,15 +130,15 @@ export default function App() {
     }));
   };
 
-  const handleUpdateDrawNumber = (newValue: string) => {
+  const handleUpdateDrawNumber = () => {
     setDrawInfo((prev) => ({
       ...prev,
-      drawNumber: newValue,
+      drawNumber: 'TRP',
     }));
   };
 
   // Validate required inputs before actions
-  const validateForm = (): boolean => {
+  const validateForm = (): string[] => {
     const errors: {
       date?: string;
       time?: string;
@@ -145,25 +152,19 @@ export default function App() {
     if (!drawInfo.time) {
       errors.time = 'Draw time is required.';
     }
-    if (!drawInfo.drawNumber.trim()) {
-      errors.drawNumber = 'Draw number is required.';
-    }
     if (!drawInfo.firstPrizeWinner.trim()) {
       errors.firstPrizeWinner = 'First prize winner number is required (manual entry).';
     }
 
     setValidationErrors(errors);
-    return Object.keys(errors).length === 0;
+    return Object.values(errors).filter(Boolean);
   };
 
   // Generate random numbers for 2nd, 3rd, 4th, and 5th prizes ONLY
   const handleGenerateNumbers = () => {
-    if (!validateForm()) {
-      addToast(
-        'error',
-        'Please enter all required Draw and Ticket information before generating numbers.',
-        'Validation Required'
-      );
+    const missing = validateForm();
+    if (missing.length > 0) {
+      addToast('error', missing.join(' '), 'Validation Required');
       return;
     }
 
@@ -190,12 +191,9 @@ export default function App() {
       return;
     }
 
-    if (!validateForm()) {
-      addToast(
-        'error',
-        'Cannot download ticket with missing draw or winner information.',
-        'Missing Information'
-      );
+    const missing = validateForm();
+    if (missing.length > 0) {
+      addToast('error', missing.join(' '), 'Missing Information');
       return;
     }
 
@@ -286,7 +284,7 @@ export default function App() {
                 Lottery Ticket Not Generated Yet
               </h3>
               <p className="text-sm sm:text-base text-purple-200 max-w-md mx-auto mb-6">
-                Please enter the <strong>Draw Number</strong>, select <strong>Draw Time</strong>, enter the <strong>1st Prize Winner Number</strong>, and click <strong>🎲 GENERATE RANDOM NUMBERS</strong> above to produce and preview the official lottery ticket.
+                Please select <strong>Draw Time</strong>, enter the <strong>1st Prize Winner Number</strong>, and click <strong>🎲 GENERATE RANDOM NUMBERS</strong> above to produce and preview the official lottery ticket.
               </p>
               <div className="inline-flex items-center space-x-2 text-xs sm:text-sm font-semibold text-pink-300 bg-pink-500/10 border border-pink-500/20 px-4 py-2 rounded-full">
                 <span>Waiting for required inputs</span>

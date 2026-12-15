@@ -4,7 +4,7 @@ import { formatDateDisplay } from './lotteryGenerator';
 export function formatClipboardText(drawInfo: DrawInfo, prizeNumbers: PrizeNumbers): string {
   const lines: string[] = [];
 
-  lines.push('NORTH SIKKIM STATE LOTTERIES');
+  lines.push('TRIPURA BUMPER LOTTERY');
   lines.push('DRAW INFORMATION');
   lines.push(`Date: ${formatDateDisplay(drawInfo.date)}`);
   lines.push(`Time: ${drawInfo.time}`);

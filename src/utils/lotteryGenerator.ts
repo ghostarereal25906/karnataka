@@ -6,7 +6,7 @@ import { PrizeNumbers, DrawInfo } from '../types/lottery';
 export const INITIAL_PDF_DRAW_INFO: DrawInfo = {
   date: new Date().toISOString().split('T')[0],
   time: '',
-  drawNumber: '',
+  drawNumber: 'TRP',
   firstPrizeWinner: '',
 };
 
@@ -28,42 +28,42 @@ export function formatTimeCapsule(timeStr: string): string {
 }
 
 /**
- * Exact initial prize numbers from user's authentic JPG ticket (Latest_page-0001_d318159d.jpg)
+ * Exact initial prize numbers from user's uploaded TRIPURA BUMPER LOTTERY ticket image
  */
 export const INITIAL_PDF_PRIZE_NUMBERS: PrizeNumbers = {
   secondPrize: [
-    '32694', '34487', '41913', '55244', '58362',
-    '63533', '68048', '72095', '79045', '90445'
+    '00940', '12384', '32529', '32626', '42602',
+    '50946', '68074', '77544', '80404', '98594'
   ],
   thirdPrize: [
-    '0147', '1349', '1703', '2113', '3526',
-    '4030', '4796', '8100', '8666', '9710'
+    '0747', '1405', '2727', '3832', '4411',
+    '6036', '7949', '8274', '8378', '9188'
   ],
   fourthPrize: [
-    '0347', '0598', '1209', '2856', '3084',
-    '3172', '5317', '5551', '7791', '8459'
+    '1062', '1166', '3662', '3868', '3972',
+    '5487', '6325', '7668', '8464', '9207'
   ],
   fifthPrize: [
-    // Column 1
-    '0046', '0074', '0237', '0244', '0474', '0562', '0565', '0694', '0720', '0856',
-    // Column 2
-    '0975', '1028', '1118', '1143', '1294', '1530', '1575', '1675', '1705', '1781',
-    // Column 3
-    '1934', '1967', '2032', '2062', '2298', '2386', '2537', '2667', '2679', '2691',
-    // Column 4
-    '2847', '2848', '2915', '3083', '3239', '3405', '3481', '3545', '3570', '3625',
-    // Column 5
-    '3979', '4069', '4148', '4175', '4352', '4359', '4377', '4456', '4473', '4504',
-    // Column 6
-    '4514', '4649', '4760', '4792', '5030', '5052', '5139', '5179', '5268', '5511',
-    // Column 7
-    '5604', '5672', '5804', '5815', '5817', '5897', '6015', '6073', '6274', '6487',
-    // Column 8
-    '6538', '6751', '6796', '6837', '6902', '7001', '7031', '7047', '7526', '7534',
-    // Column 9
-    '7581', '7607', '7616', '7806', '7852', '7892', '7940', '7958', '8026', '8060',
-    // Column 10
-    '8072', '8085', '8373', '8499', '8554', '8747', '9504', '9709', '9821', '9826'
+    // Column 1 (0000-0999)
+    '0056', '0131', '0299', '0390', '0407', '0599', '0634', '0727', '0805', '0969',
+    // Column 2 (1000-1999)
+    '1004', '1142', '1253', '1394', '1466', '1564', '1635', '1705', '1855', '1982',
+    // Column 3 (2000-2999)
+    '2053', '2151', '2207', '2374', '2475', '2520', '2652', '2704', '2805', '2978',
+    // Column 4 (3000-3999)
+    '3026', '3200', '3222', '3356', '3428', '3606', '3634', '3752', '3845', '3928',
+    // Column 5 (4000-4999)
+    '4054', '4150', '4204', '4395', '4470', '4530', '4671', '4781', '4890', '4947',
+    // Column 6 (5000-5999)
+    '5069', '5200', '5294', '5339', '5412', '5554', '5659', '5728', '5832', '5919',
+    // Column 7 (6000-6999)
+    '6006', '6150', '6289', '6383', '6412', '6574', '6631', '6721', '6849', '6945',
+    // Column 8 (7000-7999)
+    '7007', '7162', '7240', '7392', '7407', '7500', '7604', '7766', '7888', '7994',
+    // Column 9 (8000-8999)
+    '8026', '8158', '8199', '8363', '8496', '8513', '8688', '8704', '8875', '8938',
+    // Column 10 (9000-9999)
+    '9015', '9158', '9212', '9335', '9441', '9551', '9629', '9782', '9872', '9965'
   ]
 };
 
@@ -100,28 +100,64 @@ export function generateUniqueRandomNumbers(count: number, min = 0, max = 9999):
 }
 
 /**
- * Generate N unique 5-digit numbers between 10000 and 99999
+ * Generate N unique 5-digit numbers between 00000 and 99999 (zero-padded, e.g. 00940)
  */
 export function generateUniqueRandom5DigitNumbers(count: number): string[] {
   const set = new Set<string>();
 
   while (set.size < count) {
-    set.add(String(Math.floor(Math.random() * 90000) + 10000));
+    set.add(String(Math.floor(Math.random() * 100000)).padStart(5, '0'));
   }
 
   return Array.from(set);
 }
 
 /**
- * Generate the 100 numbers for the 5th prize.
- *
- * Mirrors the printed original: 100 distinct numbers drawn from 0000-9999 and
- * sorted ascending, so the grid reads down each column and continues in the
- * next one. Taking a plain random sample means the number of entries sharing a
- * leading digit (0xxx, 1xxx, ...) is never fixed - some get 13, some get 4.
+ * Generate the 100 numbers for the 5th prize matching the Tripura Bumper Lottery pattern:
+ * - 10 columns (0..9), 10 rows per column
+ * - Column c contains 10 unique 4-digit numbers in [c*1000, c*1000 + 999], sorted ascending
+ * - Within each column, numbers progress across hundreds (c0xx..c9xx) with slight natural variation
  */
 export function generate5thPrizeNumbers(): string[] {
-  return generateUniqueRandomNumbers(100, 0, 9999).sort((a, b) => Number(a) - Number(b));
+  const allNumbers: string[] = [];
+
+  for (let col = 0; col < 10; col++) {
+    const colBase = col * 1000;
+    const colSet = new Set<number>();
+
+    for (let row = 0; row < 10; row++) {
+      // Primarily draw from the matching hundred-bucket (col*1000 + row*100 .. +99),
+      // with occasional adjacent-bucket spillover (like 3200/3222 or 8158/8199)
+      let bucket = row;
+      if (Math.random() < 0.12) {
+        const shift = Math.random() < 0.5 ? -1 : 1;
+        bucket = Math.max(0, Math.min(9, row + shift));
+      }
+
+      let candidate = colBase + bucket * 100 + Math.floor(Math.random() * 100);
+      let attempts = 0;
+      while (colSet.has(candidate) && attempts < 200) {
+        candidate = colBase + Math.floor(Math.random() * 1000);
+        attempts++;
+      }
+      if (colSet.has(candidate)) {
+        for (let n = colBase; n < colBase + 1000; n++) {
+          if (!colSet.has(n)) {
+            candidate = n;
+            break;
+          }
+        }
+      }
+      colSet.add(candidate);
+    }
+
+    const sortedCol = Array.from(colSet)
+      .sort((a, b) => a - b)
+      .map((n) => format4Digits(n));
+    allNumbers.push(...sortedCol);
+  }
+
+  return allNumbers;
 }
 
 /**

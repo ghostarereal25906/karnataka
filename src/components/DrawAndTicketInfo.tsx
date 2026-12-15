@@ -27,10 +27,6 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
     setDrawInfo((prev) => ({ ...prev, time: e.target.value }));
   };
 
-  const handleDrawNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setDrawInfo((prev) => ({ ...prev, drawNumber: e.target.value }));
-  };
-
   const handleWinnerNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setDrawInfo((prev) => ({ ...prev, firstPrizeWinner: e.target.value }));
   };
@@ -46,7 +42,7 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
           <div className="flex items-center justify-center space-x-2 text-2xl sm:text-3xl font-black">
             <span>🎰</span>
             <span className="bg-gradient-to-r from-white via-pink-100 to-purple-200 bg-clip-text text-transparent">
-              North Sikkim State Lotteries
+              TRIPURA BUMPER LOTTERY
             </span>
           </div>
           <p className="text-xs sm:text-sm text-purple-200 font-medium mt-1">
@@ -125,25 +121,25 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
         </div>
 
         <div className="space-y-4">
-          {/* Draw Number */}
+          {/* Draw Number (Fixed to TRP) */}
           <div>
-            <label className="block text-sm font-bold text-purple-200 mb-1.5">
-              Draw Number:
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-sm font-bold text-purple-200">
+                Draw Number:
+              </label>
+              <span className="text-[11px] font-semibold text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded-full border border-emerald-500/30">
+                Fixed
+              </span>
+            </div>
             <div className="relative">
               <input
                 type="text"
-                value={drawInfo.drawNumber}
-                onChange={handleDrawNumberChange}
-                placeholder="Enter draw number (e.g. 57)"
-                className="w-full bg-white text-purple-950 font-mono text-center font-bold text-base sm:text-lg py-3 px-4 rounded-2xl outline-none border-2 border-transparent focus:border-pink-500 shadow-inner placeholder-purple-300/80 transition-all"
+                value="TRP"
+                readOnly
+                aria-readonly="true"
+                className="w-full bg-purple-100/90 text-purple-950 font-mono text-center font-bold text-base sm:text-lg py-3 px-4 rounded-2xl outline-none border-2 border-purple-300/60 shadow-inner cursor-not-allowed select-all"
               />
             </div>
-            {validationErrors.drawNumber && (
-              <p className="text-xs text-rose-300 font-semibold mt-1 pl-2">
-                ⚠️ {validationErrors.drawNumber}
-              </p>
-            )}
           </div>
 
           {/* 1st Winner */}
@@ -161,7 +157,7 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
                 type="text"
                 value={drawInfo.firstPrizeWinner}
                 onChange={handleWinnerNumberChange}
-                placeholder="Enter winner number (e.g. 86B 59289)"
+                placeholder="Enter winner number (e.g. 18T 85462)"
                 className="w-full bg-white text-purple-950 font-mono text-center font-bold text-base sm:text-lg py-3 px-4 rounded-2xl outline-none border-2 border-transparent focus:border-pink-500 shadow-inner placeholder-purple-300/80 transition-all"
               />
             </div>

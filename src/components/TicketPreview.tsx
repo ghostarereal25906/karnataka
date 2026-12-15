@@ -61,11 +61,11 @@ export const TicketPreview: React.FC<TicketPreviewProps> = ({
           </div>
         )}
 
-        {/* Real 2481x3509 Canvas: 100% proportional vector-quality scaling */}
+        {/* Real 2556x4096 Canvas: 100% proportional vector-quality scaling */}
         <canvas
           ref={canvasRef}
-          width={2481}
-          height={3509}
+          width={2556}
+          height={4096}
           className="w-full h-auto block select-none"
         />
       </div>
