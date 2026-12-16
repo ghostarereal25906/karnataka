@@ -63,7 +63,7 @@ export const QuickEditView: React.FC<QuickEditViewProps> = ({
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto bg-white rounded-3xl p-5 sm:p-8 shadow-2xl text-slate-900 border border-purple-100 space-y-6">
+    <div className="w-full max-w-2xl mx-auto bg-white rounded-3xl p-5 sm:p-8 shadow-sm text-slate-900 border border-slate-200 space-y-6">
       {/* Title */}
       <div>
         <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">

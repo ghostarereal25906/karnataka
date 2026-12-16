@@ -6,7 +6,7 @@ import { PrizeNumbers, DrawInfo } from '../types/lottery';
 export const INITIAL_PDF_DRAW_INFO: DrawInfo = {
   date: new Date().toISOString().split('T')[0],
   time: '',
-  drawNumber: '156',
+  drawNumber: '',
   firstPrizeWinner: '',
 };
 

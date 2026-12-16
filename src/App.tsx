@@ -66,19 +66,12 @@ export default function App() {
     setAuthChecked(true);
   }, []);
 
-  // Keep drawNumber locked to '156' even across HMR/hot-reloads
-  useEffect(() => {
-    if (drawInfo.drawNumber !== '156') {
-      setDrawInfo((prev) => ({ ...prev, drawNumber: '156' }));
-    }
-  }, [drawInfo.drawNumber]);
-
   const handleLoginSuccess = (authenticatedUser: AdminUser) => {
     setUser(authenticatedUser);
     setDrawInfo({
       date: new Date().toISOString().split('T')[0],
       time: '',
-      drawNumber: '156',
+      drawNumber: '',
       firstPrizeWinner: '',
     });
     setHasGenerated(false);
@@ -92,7 +85,7 @@ export default function App() {
     setDrawInfo({
       date: new Date().toISOString().split('T')[0],
       time: '',
-      drawNumber: '156',
+      drawNumber: '',
       firstPrizeWinner: '',
     });
     setHasGenerated(false);
@@ -130,10 +123,10 @@ export default function App() {
     }));
   };
 
-  const handleUpdateDrawNumber = () => {
+  const handleUpdateDrawNumber = (newValue: string) => {
     setDrawInfo((prev) => ({
       ...prev,
-      drawNumber: '156',
+      drawNumber: newValue,
     }));
   };
 
@@ -151,6 +144,9 @@ export default function App() {
     }
     if (!drawInfo.time) {
       errors.time = 'Draw time is required.';
+    }
+    if (!/^\d{1,3}$/.test(drawInfo.drawNumber.trim())) {
+      errors.drawNumber = 'Draw number is required (0–999).';
     }
     if (!drawInfo.firstPrizeWinner.trim()) {
       errors.firstPrizeWinner = 'First prize winner number is required (manual entry).';
@@ -223,7 +219,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-purple-900 text-white font-sans selection:bg-pink-500 selection:text-white pb-16">
+    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-slate-900 selection:text-white pb-16">
       {/* 1. APPLICATION HEADER */}
       <Header
         user={user}
@@ -276,17 +272,17 @@ export default function App() {
               onUpdateDrawNumber={handleUpdateDrawNumber}
             />
           ) : (
-            <div className="w-full max-w-2xl mx-auto bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-8 sm:p-12 text-center shadow-xl shadow-purple-950/40">
-              <div className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-pink-500/20 to-purple-600/30 border border-pink-400/30 flex items-center justify-center text-4xl mb-4">
+            <div className="w-full max-w-2xl mx-auto bg-white border border-slate-200 rounded-3xl p-8 sm:p-12 text-center shadow-sm">
+              <div className="w-20 h-20 mx-auto rounded-3xl bg-slate-100 border border-slate-200 flex items-center justify-center text-4xl mb-4">
                 🎫
               </div>
-              <h3 className="text-xl sm:text-2xl font-black text-white mb-2">
+              <h3 className="text-xl sm:text-2xl font-black text-slate-900 mb-2">
                 Lottery Ticket Not Generated Yet
               </h3>
-              <p className="text-sm sm:text-base text-purple-200 max-w-md mx-auto mb-6">
+              <p className="text-sm sm:text-base text-slate-600 max-w-md mx-auto mb-6">
                 Please select <strong>Draw Time</strong>, enter the <strong>1st Prize Winner Number</strong>, and click <strong>🎲 GENERATE RANDOM NUMBERS</strong> above to produce and preview the official lottery ticket.
               </p>
-              <div className="inline-flex items-center space-x-2 text-xs sm:text-sm font-semibold text-pink-300 bg-pink-500/10 border border-pink-500/20 px-4 py-2 rounded-full">
+              <div className="inline-flex items-center space-x-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-4 py-2 rounded-full">
                 <span>Waiting for required inputs</span>
               </div>
             </div>

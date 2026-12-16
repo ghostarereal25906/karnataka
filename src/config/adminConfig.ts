@@ -31,7 +31,7 @@ export const ADMIN_CONFIG = {
   USE_PASSWORD_HASH: true,
 
   /**
-   * Cryptographic SHA-256 hash of 'Jaigaon@123'
+   * Cryptographic SHA-256 hash of the admin password
    */
-  ADMIN_PASSWORD_HASH: '422fbba875437246e79f066ce99aec85edd5409e466a386a00ad29a5758e597f',
+  ADMIN_PASSWORD_HASH: '9d0c1649e5ea5bcfe518679ee3119cfc3717b498f109f3c5434a44146226ae01',
 };

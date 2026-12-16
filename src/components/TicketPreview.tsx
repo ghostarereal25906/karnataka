@@ -50,12 +50,12 @@ export const TicketPreview: React.FC<TicketPreviewProps> = ({
   return (
     <div className="w-full max-w-2xl mx-auto space-y-3">
       {/* Dynamic Ticket Canvas Container */}
-      <div className="relative w-full rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden border-2 border-slate-900 bg-white select-none">
+      <div className="relative w-full rounded-2xl sm:rounded-3xl shadow-md overflow-hidden border-2 border-slate-300 bg-white select-none">
         {/* Loading Spinner Overlay during font decoding or first render */}
         {isRendering && (
-          <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-xs flex items-center justify-center z-10">
-            <div className="bg-purple-900/90 text-white px-4 py-2.5 rounded-2xl flex items-center space-x-2 text-sm font-bold shadow-lg border border-purple-500/30">
-              <Loader2 className="w-5 h-5 animate-spin text-pink-400" />
+          <div className="absolute inset-0 bg-white/75 backdrop-blur-xs flex items-center justify-center z-10">
+            <div className="bg-white text-slate-800 px-4 py-2.5 rounded-2xl flex items-center space-x-2 text-sm font-bold shadow-md border border-slate-200">
+              <Loader2 className="w-5 h-5 animate-spin text-slate-600" />
               <span>Rendering Official Ticket...</span>
             </div>
           </div>
@@ -71,10 +71,10 @@ export const TicketPreview: React.FC<TicketPreviewProps> = ({
       </div>
 
       {/* Helpful Tip Notice under Ticket */}
-      <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3 text-center text-xs sm:text-sm text-purple-200 flex items-center justify-center space-x-2 shadow-md">
-        <Lightbulb className="w-4 h-4 text-yellow-300 shrink-0" />
+      <div className="bg-white border border-slate-200 rounded-2xl p-3 text-center text-xs sm:text-sm text-slate-600 flex items-center justify-center space-x-2 shadow-xs">
+        <Lightbulb className="w-4 h-4 text-amber-500 shrink-0" />
         <span>
-          <strong className="text-white">Tip:</strong> Use the <strong>Quick Edit</strong> section below to customize or adjust any individual prize number instantly.
+          <strong className="text-slate-900">Tip:</strong> Use the <strong>Quick Edit</strong> section below to customize or adjust any individual prize number instantly.
         </span>
       </div>
     </div>

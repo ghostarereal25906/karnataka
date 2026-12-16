@@ -27,6 +27,11 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
     setDrawInfo((prev) => ({ ...prev, time: e.target.value }));
   };
 
+  const handleDrawNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const cleaned = e.target.value.replace(/\D/g, '').slice(0, 3);
+    setDrawInfo((prev) => ({ ...prev, drawNumber: cleaned }));
+  };
+
   const handleWinnerNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setDrawInfo((prev) => ({ ...prev, firstPrizeWinner: e.target.value }));
   };
@@ -36,16 +41,16 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
   return (
     <div className="w-full max-w-xl mx-auto space-y-5">
       {/* SECTION 1: LOTTERY NUMBER GENERATOR / DRAW INFORMATION */}
-      <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 sm:p-7 shadow-xl shadow-purple-950/40 text-white">
+      <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 shadow-sm text-slate-900">
         {/* Title */}
         <div className="text-center mb-6">
           <div className="flex items-center justify-center space-x-2 text-2xl sm:text-3xl font-black">
             <span>🎰</span>
-            <span className="bg-gradient-to-r from-white via-pink-100 to-purple-200 bg-clip-text text-transparent">
+            <span className="text-slate-900">
               KARNATAKA STATE LOTTERY
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-purple-200 font-medium mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1">
             Lottery Number Generator & Official Ticket Studio
           </p>
         </div>
@@ -53,9 +58,9 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
         <div className="space-y-4">
           {/* Date Picker Row */}
           <div>
-            <div className="bg-white/15 border border-white/20 rounded-2xl p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
-              <div className="flex items-center space-x-2 text-sm font-bold text-purple-100">
-                <span className="p-1 rounded-lg bg-pink-500/20 text-pink-300">
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+              <div className="flex items-center space-x-2 text-sm font-bold text-slate-700">
+                <span className="p-1 rounded-lg bg-slate-200/80 text-slate-700">
                   <Calendar className="w-4 h-4" />
                 </span>
                 <span>Date:</span>
@@ -66,15 +71,15 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
                   type="date"
                   value={drawInfo.date}
                   onChange={handleDateChange}
-                  className="bg-white text-gray-900 font-semibold text-sm px-3 py-1.5 rounded-xl border border-purple-200 outline-none focus:ring-2 focus:ring-pink-400 cursor-pointer shadow-sm"
+                  className="bg-white text-slate-900 font-semibold text-sm px-3 py-1.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-slate-400 cursor-pointer shadow-2xs"
                 />
-                <span className="text-xs font-mono font-bold px-2.5 py-1.5 rounded-xl bg-purple-900/50 text-pink-200 border border-purple-700/50 whitespace-nowrap">
+                <span className="text-xs font-mono font-bold px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">
                   ({displayFormattedDate})
                 </span>
               </div>
             </div>
             {validationErrors.date && (
-              <p className="text-xs text-rose-300 font-semibold mt-1 pl-2">
+              <p className="text-xs text-rose-600 font-semibold mt-1 pl-2">
                 ⚠️ {validationErrors.date}
               </p>
             )}
@@ -82,9 +87,9 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
 
           {/* Time Selection Row */}
           <div>
-            <div className="bg-white/15 border border-white/20 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-2 shadow-sm">
-              <div className="flex items-center space-x-2 text-sm font-bold text-purple-100">
-                <span className="p-1 rounded-lg bg-indigo-500/20 text-indigo-300">
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-2 shadow-2xs">
+              <div className="flex items-center space-x-2 text-sm font-bold text-slate-700">
+                <span className="p-1 rounded-lg bg-slate-200/80 text-slate-700">
                   <Clock className="w-4 h-4" />
                 </span>
                 <span>Time:</span>
@@ -94,7 +99,7 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
                 <select
                   value={drawInfo.time}
                   onChange={handleTimeChange}
-                  className="w-full bg-white text-gray-900 font-bold text-sm px-4 py-2 rounded-xl border border-purple-200 outline-none focus:ring-2 focus:ring-pink-400 cursor-pointer shadow-sm"
+                  className="w-full bg-white text-slate-900 font-bold text-sm px-4 py-2 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-slate-400 cursor-pointer shadow-2xs"
                 >
                   <option value="">-- Select Time --</option>
                   <option value="2:00 PM">2:00 PM (2 PM)</option>
@@ -103,7 +108,7 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
               </div>
             </div>
             {validationErrors.time && (
-              <p className="text-xs text-rose-300 font-semibold mt-1 pl-2">
+              <p className="text-xs text-rose-600 font-semibold mt-1 pl-2">
                 ⚠️ {validationErrors.time}
               </p>
             )}
@@ -112,43 +117,50 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
       </div>
 
       {/* SECTION 2: TICKET INFORMATION */}
-      <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 sm:p-7 shadow-xl shadow-purple-950/40 text-white">
+      <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 shadow-sm text-slate-900">
         <div className="flex items-center space-x-2 mb-5">
-          <TicketIcon className="w-5 h-5 text-pink-400" />
-          <h2 className="text-xl font-bold tracking-tight text-white">
+          <TicketIcon className="w-5 h-5 text-slate-700" />
+          <h2 className="text-xl font-bold tracking-tight text-slate-900">
             Ticket Information
           </h2>
         </div>
 
         <div className="space-y-4">
-          {/* Draw Number (Fixed to 156) */}
+          {/* Draw Number (0-999) */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-sm font-bold text-purple-200">
+              <label className="block text-sm font-bold text-slate-700">
                 Draw Number:
               </label>
-              <span className="text-[11px] font-semibold text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded-full border border-emerald-500/30">
-                Fixed
+              <span className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
+                0–999
               </span>
             </div>
             <div className="relative">
               <input
                 type="text"
-                value="156"
-                readOnly
-                aria-readonly="true"
-                className="w-full bg-purple-100/90 text-purple-950 font-mono text-center font-bold text-base sm:text-lg py-3 px-4 rounded-2xl outline-none border-2 border-purple-300/60 shadow-inner cursor-not-allowed select-all"
+                inputMode="numeric"
+                maxLength={3}
+                value={drawInfo.drawNumber}
+                onChange={handleDrawNumberChange}
+                placeholder="Enter draw number (0-999)"
+                className="w-full bg-slate-50 text-slate-900 font-mono text-center font-bold text-base sm:text-lg py-3 px-4 rounded-2xl outline-none border-2 border-slate-200 focus:bg-white focus:border-slate-500 shadow-inner placeholder-slate-400 transition-all"
               />
             </div>
+            {validationErrors.drawNumber && (
+              <p className="text-xs text-rose-600 font-semibold mt-1 pl-2">
+                ⚠️ {validationErrors.drawNumber}
+              </p>
+            )}
           </div>
 
           {/* 1st Winner */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-sm font-bold text-purple-200">
+              <label className="block text-sm font-bold text-slate-700">
                 1st Prize Winner Number:
               </label>
-              <span className="text-[11px] font-semibold text-pink-300 bg-pink-500/20 px-2 py-0.5 rounded-full border border-pink-500/30">
+              <span className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
                 Manual Entry Only
               </span>
             </div>
@@ -158,11 +170,11 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
                 value={drawInfo.firstPrizeWinner}
                 onChange={handleWinnerNumberChange}
                 placeholder="Enter winner number (e.g. 82A 44357)"
-                className="w-full bg-white text-purple-950 font-mono text-center font-bold text-base sm:text-lg py-3 px-4 rounded-2xl outline-none border-2 border-transparent focus:border-pink-500 shadow-inner placeholder-purple-300/80 transition-all"
+                className="w-full bg-slate-50 text-slate-900 font-mono text-center font-bold text-base sm:text-lg py-3 px-4 rounded-2xl outline-none border-2 border-slate-200 focus:bg-white focus:border-slate-500 shadow-inner placeholder-slate-400 transition-all"
               />
             </div>
             {validationErrors.firstPrizeWinner && (
-              <p className="text-xs text-rose-300 font-semibold mt-1 pl-2">
+              <p className="text-xs text-rose-600 font-semibold mt-1 pl-2">
                 ⚠️ {validationErrors.firstPrizeWinner}
               </p>
             )}
