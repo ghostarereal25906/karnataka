@@ -1,6 +1,6 @@
 {
-  "name": "Lottery Number Generator",
-  "description": "Professional administrative lottery number generator, ticket customizer, and high-resolution ticket image exporter.",
+  "name": "KARNATAKA STATE LOTTERY - Lottery Number Generator",
+  "description": "Professional administrative lottery number generator, ticket customizer, and high-resolution ticket image exporter for KARNATAKA STATE LOTTERY.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

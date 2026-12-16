@@ -42,7 +42,7 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
           <div className="flex items-center justify-center space-x-2 text-2xl sm:text-3xl font-black">
             <span>🎰</span>
             <span className="bg-gradient-to-r from-white via-pink-100 to-purple-200 bg-clip-text text-transparent">
-              TRIPURA BUMPER LOTTERY
+              KARNATAKA STATE LOTTERY
             </span>
           </div>
           <p className="text-xs sm:text-sm text-purple-200 font-medium mt-1">
@@ -121,7 +121,7 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
         </div>
 
         <div className="space-y-4">
-          {/* Draw Number (Fixed to TRP) */}
+          {/* Draw Number (Fixed to 156) */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="block text-sm font-bold text-purple-200">
@@ -134,7 +134,7 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
             <div className="relative">
               <input
                 type="text"
-                value="TRP"
+                value="156"
                 readOnly
                 aria-readonly="true"
                 className="w-full bg-purple-100/90 text-purple-950 font-mono text-center font-bold text-base sm:text-lg py-3 px-4 rounded-2xl outline-none border-2 border-purple-300/60 shadow-inner cursor-not-allowed select-all"
@@ -157,7 +157,7 @@ export const DrawAndTicketInfo: React.FC<DrawAndTicketInfoProps> = ({
                 type="text"
                 value={drawInfo.firstPrizeWinner}
                 onChange={handleWinnerNumberChange}
-                placeholder="Enter winner number (e.g. 18T 85462)"
+                placeholder="Enter winner number (e.g. 82A 44357)"
                 className="w-full bg-white text-purple-950 font-mono text-center font-bold text-base sm:text-lg py-3 px-4 rounded-2xl outline-none border-2 border-transparent focus:border-pink-500 shadow-inner placeholder-purple-300/80 transition-all"
               />
             </div>

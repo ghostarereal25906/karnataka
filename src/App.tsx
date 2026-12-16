@@ -66,10 +66,10 @@ export default function App() {
     setAuthChecked(true);
   }, []);
 
-  // Keep drawNumber locked to 'TRP' even across HMR/hot-reloads
+  // Keep drawNumber locked to '156' even across HMR/hot-reloads
   useEffect(() => {
-    if (drawInfo.drawNumber !== 'TRP') {
-      setDrawInfo((prev) => ({ ...prev, drawNumber: 'TRP' }));
+    if (drawInfo.drawNumber !== '156') {
+      setDrawInfo((prev) => ({ ...prev, drawNumber: '156' }));
     }
   }, [drawInfo.drawNumber]);
 
@@ -78,7 +78,7 @@ export default function App() {
     setDrawInfo({
       date: new Date().toISOString().split('T')[0],
       time: '',
-      drawNumber: 'TRP',
+      drawNumber: '156',
       firstPrizeWinner: '',
     });
     setHasGenerated(false);
@@ -92,7 +92,7 @@ export default function App() {
     setDrawInfo({
       date: new Date().toISOString().split('T')[0],
       time: '',
-      drawNumber: 'TRP',
+      drawNumber: '156',
       firstPrizeWinner: '',
     });
     setHasGenerated(false);
@@ -133,7 +133,7 @@ export default function App() {
   const handleUpdateDrawNumber = () => {
     setDrawInfo((prev) => ({
       ...prev,
-      drawNumber: 'TRP',
+      drawNumber: '156',
     }));
   };
 

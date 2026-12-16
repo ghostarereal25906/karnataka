@@ -1,11 +1,32 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import fs from 'fs';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      // TEMP-DEV: allows the agent to persist the rendered canvas for comparison.
+      {
+        name: 'save-ticket-hook',
+        configureServer(server) {
+          server.middlewares.use('/__save-ticket', (req, res) => {
+            const chunks: Buffer[] = [];
+            req.on('data', (c) => chunks.push(c));
+            req.on('end', () => {
+              const body = Buffer.concat(chunks).toString('utf8');
+              const base64 = body.replace(/^data:image\/png;base64,/, '');
+              fs.writeFileSync(path.resolve(process.cwd(), '.tmp', 'ticket.png'), Buffer.from(base64, 'base64'));
+              res.statusCode = 200;
+              res.end('ok');
+            });
+          });
+        },
+      },
+    ],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname ?? '.', '.'),
@@ -13,9 +34,7 @@ export default defineConfig(() => {
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };

@@ -46,7 +46,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             🎰
           </div>
           <h1 className="text-3xl font-black tracking-tight bg-gradient-to-r from-white via-pink-200 to-purple-200 bg-clip-text text-transparent">
-            TRIPURA BUMPER LOTTERY
+            KARNATAKA STATE LOTTERY
           </h1>
           <p className="text-purple-300 text-sm mt-1.5 font-medium">
             Administrative Portal & Ticket Studio
