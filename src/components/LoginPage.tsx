@@ -46,7 +46,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             🎰
           </div>
           <h1 className="text-3xl font-black tracking-tight text-slate-900">
-            KARNATAKA STATE LOTTERY
+            KARNATAKA LOTT.
           </h1>
           <p className="text-slate-500 text-sm mt-1.5 font-medium">
             Administrative Portal & Ticket Studio
