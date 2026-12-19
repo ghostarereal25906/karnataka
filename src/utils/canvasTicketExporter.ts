@@ -43,15 +43,24 @@ const BAND_ROW_BASELINE = [
   [1207, 1283], // 4th prize
 ];
 
-/** White areas of the prize bands that are cleared before numbers are drawn. */
+/**
+ * Interior number areas of the prize bands (kept clear of the rounded blue
+ * border lines) that are restored from the base artwork before numbers are drawn.
+ */
 const BAND_CLEAR_RECTS = [
-  { x: 845, y: 800, w: 1270, h: 148 },
-  { x: 845, y: 972, w: 1270, h: 148 },
-  { x: 845, y: 1148, w: 1270, h: 152 },
+  { x: 845, y: 806, w: 1270, h: 133 }, // 2nd prize
+  { x: 845, y: 977, w: 1270, h: 138 }, // 3rd prize
+  { x: 845, y: 1156, w: 1270, h: 136 }, // 4th prize
 ];
+
+/** Clean paper column inside the bands (no printed digits) used to restore the background. */
+const BAND_BACKGROUND_SOURCE_X = 1100;
 
 /** Ink advance (px) of the band numbers, 5 digits ⇒ 167px, 4 digits ⇒ 134px. */
 const BAND_DIGIT_ADVANCE = 33.5;
+
+/** Maximum ink width of a band number so it stays inside its column slot. */
+const BAND_MAX_TEXT_WIDTH = 220;
 
 /** Vertical ruled lines of the 5th prize block. */
 const GRID_COLUMN_EDGES = [24, 242, 463, 674, 889, 1111, 1335, 1552, 1767, 1984, 2206];
@@ -64,6 +73,16 @@ const GRID_ROW_BASELINE = Array.from({ length: 10 }, (_, i) => 2262 + i * 65.22)
 
 /** Ink advance (px) of the 5th prize numbers, 4 digits ⇒ 109px. */
 const GRID_DIGIT_ADVANCE = 27.3;
+
+/** Vertical interior of the 5th prize grid (inside the banner and footer rules). */
+const GRID_CLEAR_TOP = 2221;
+const GRID_CLEAR_BOTTOM = 2857;
+
+/** Horizontal inset from the column rules so the restored paper never touches them. */
+const GRID_COLUMN_INSET = 11;
+
+/** Distance from a column centre to a clean paper column used to restore the background. */
+const GRID_BACKGROUND_SOURCE_OFFSET = 70;
 
 /* ------------------------------------------------------------------ */
 /* Base artwork                                                        */
@@ -381,16 +400,27 @@ function drawConsolationLine(ctx: CanvasRenderingContext2D, drawInfo: DrawInfo) 
 /* 2nd / 3rd / 4th prize bands                                        */
 /* ------------------------------------------------------------------ */
 
-function drawPrizeBands(ctx: CanvasRenderingContext2D, prizeNumbers: PrizeNumbers) {
+function drawPrizeBands(ctx: CanvasRenderingContext2D, base: HTMLImageElement, prizeNumbers: PrizeNumbers) {
   const rows: string[][] = [
     prizeNumbers.secondPrize,
     prizeNumbers.thirdPrize,
     prizeNumbers.fourthPrize,
   ];
 
-  ctx.fillStyle = C.white;
+  // Restore the original paper texture from a clean column of the same band
+  // instead of painting flat white rectangles over the artwork.
   BAND_CLEAR_RECTS.forEach((rect) => {
-    ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+    patchColumn(
+      ctx,
+      base,
+      BAND_BACKGROUND_SOURCE_X,
+      rect.y,
+      rect.h,
+      rect.x,
+      rect.y,
+      rect.w,
+      rect.h
+    );
   });
 
   rows.forEach((values, bandIndex) => {
@@ -408,7 +438,7 @@ function drawPrizeBands(ctx: CanvasRenderingContext2D, prizeNumbers: PrizeNumber
         family: FONT_TEXT,
         weight: 'bold',
         color: '#000000',
-        fitWidth: BAND_DIGIT_ADVANCE * value.length,
+        fitWidth: Math.min(BAND_DIGIT_ADVANCE * value.length, BAND_MAX_TEXT_WIDTH),
         maxSqueeze: 2,
         maxStretch: 1.4,
       });
@@ -420,16 +450,28 @@ function drawPrizeBands(ctx: CanvasRenderingContext2D, prizeNumbers: PrizeNumber
 /* 5th prize grid                                                     */
 /* ------------------------------------------------------------------ */
 
-function drawFifthPrizeGrid(ctx: CanvasRenderingContext2D, prizeNumbers: PrizeNumbers) {
-  // Clear every number cell individually so the ruled lines stay untouched.
-  ctx.fillStyle = C.white;
+function drawFifthPrizeGrid(ctx: CanvasRenderingContext2D, base: HTMLImageElement, prizeNumbers: PrizeNumbers) {
+  // Restore the paper of each column from a clean column of the same cell,
+  // keeping the blue vertical rules, banner and footer untouched.
+  const clearHeight = GRID_CLEAR_BOTTOM - GRID_CLEAR_TOP;
   for (let column = 0; column < 10; column += 1) {
-    const left = GRID_COLUMN_EDGES[column] + 8;
-    const right = GRID_COLUMN_EDGES[column + 1] - 8;
-    for (let row = 0; row < 10; row += 1) {
-      const baseline = GRID_ROW_BASELINE[row];
-      ctx.fillRect(left, baseline - 55, right - left, 64);
-    }
+    const left = GRID_COLUMN_EDGES[column] + GRID_COLUMN_INSET;
+    const right = GRID_COLUMN_EDGES[column + 1] - GRID_COLUMN_INSET;
+    const sourceX = Math.min(
+      GRID_COLUMN_X[column] + GRID_BACKGROUND_SOURCE_OFFSET,
+      right - 4
+    );
+    patchColumn(
+      ctx,
+      base,
+      sourceX,
+      GRID_CLEAR_TOP,
+      clearHeight,
+      left,
+      GRID_CLEAR_TOP,
+      right - left,
+      clearHeight
+    );
   }
 
   for (let index = 0; index < 100; index += 1) {
@@ -438,6 +480,8 @@ function drawFifthPrizeGrid(ctx: CanvasRenderingContext2D, prizeNumbers: PrizeNu
 
     const column = Math.floor(index / 10);
     const row = index % 10;
+    const cellWidth =
+      GRID_COLUMN_EDGES[column + 1] - GRID_COLUMN_EDGES[column] - GRID_COLUMN_INSET * 2;
 
     drawFittedText(ctx, value, {
       centerX: GRID_COLUMN_X[column],
@@ -446,7 +490,7 @@ function drawFifthPrizeGrid(ctx: CanvasRenderingContext2D, prizeNumbers: PrizeNu
       family: FONT_TEXT,
       weight: 'bold',
       color: '#000000',
-      fitWidth: GRID_DIGIT_ADVANCE * value.length,
+      fitWidth: Math.min(GRID_DIGIT_ADVANCE * value.length, cellWidth),
       maxSqueeze: 2,
       maxStretch: 1.4,
     });
@@ -578,8 +622,8 @@ export async function drawTicketToCanvas(
   drawDrawDate(ctx, base, drawInfo);
   drawFirstPrizeWinner(ctx, drawInfo);
   drawConsolationLine(ctx, drawInfo);
-  drawPrizeBands(ctx, prizeNumbers);
-  drawFifthPrizeGrid(ctx, prizeNumbers);
+  drawPrizeBands(ctx, base, prizeNumbers);
+  drawFifthPrizeGrid(ctx, base, prizeNumbers);
   drawFooter(ctx, drawInfo);
 
   return canvas;

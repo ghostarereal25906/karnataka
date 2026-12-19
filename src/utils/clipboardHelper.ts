@@ -1,44 +1,39 @@
 import { DrawInfo, PrizeNumbers } from '../types/lottery';
-import { formatDateDisplay } from './lotteryGenerator';
+
+function formatPrizeRows(numbers: string[], columnsPerRow: number): string[] {
+  const rows: string[] = [];
+  for (let index = 0; index < numbers.length; index += columnsPerRow) {
+    rows.push(numbers.slice(index, index + columnsPerRow).join('\t'));
+  }
+  return rows;
+}
 
 export function formatClipboardText(drawInfo: DrawInfo, prizeNumbers: PrizeNumbers): string {
-  const lines: string[] = [];
+  const sections: string[] = [];
 
-  lines.push('KARNATAKA STATE LOTTERY');
-  lines.push('DRAW INFORMATION');
-  lines.push(`Date: ${formatDateDisplay(drawInfo.date)}`);
-  lines.push(`Time: ${drawInfo.time}`);
-  lines.push(`Draw Number: ${drawInfo.drawNumber || 'N/A'}`);
-  lines.push('');
+  sections.push(
+    ['2nd Prize number', ...formatPrizeRows(prizeNumbers.secondPrize, 5)].join('\n')
+  );
+  sections.push(
+    ['3rd Prize number', ...formatPrizeRows(prizeNumbers.thirdPrize, 5)].join('\n')
+  );
+  sections.push(
+    ['4th Prize number', ...formatPrizeRows(prizeNumbers.fourthPrize, 5)].join('\n')
+  );
 
-  lines.push('1ST PRIZE');
-  lines.push(`Winner Number: ${drawInfo.firstPrizeWinner || 'N/A'}`);
-  lines.push('');
+  // The 5th prize array is stored column-major (like the printed ticket grid),
+  // so transpose it into ten spreadsheet rows of ten columns.
+  const fifthRows: string[] = [];
+  for (let row = 0; row < 10; row += 1) {
+    const rowValues: string[] = [];
+    for (let column = 0; column < 10; column += 1) {
+      rowValues.push(prizeNumbers.fifthPrize[column * 10 + row] ?? '');
+    }
+    fifthRows.push(rowValues.join('\t'));
+  }
+  sections.push(['5th Prize number', ...fifthRows].join('\n'));
 
-  lines.push('2ND PRIZE');
-  prizeNumbers.secondPrize.forEach((num, idx) => {
-    lines.push(`Number ${idx + 1}: ${num}`);
-  });
-  lines.push('');
-
-  lines.push('3RD PRIZE');
-  prizeNumbers.thirdPrize.forEach((num, idx) => {
-    lines.push(`Number ${idx + 1}: ${num}`);
-  });
-  lines.push('');
-
-  lines.push('4TH PRIZE');
-  prizeNumbers.fourthPrize.forEach((num, idx) => {
-    lines.push(`Number ${idx + 1}: ${num}`);
-  });
-  lines.push('');
-
-  lines.push('5TH PRIZE');
-  prizeNumbers.fifthPrize.forEach((num, idx) => {
-    lines.push(`Number ${idx + 1}: ${num}`);
-  });
-
-  return lines.join('\n');
+  return sections.join('\n\n');
 }
 
 export async function copyToClipboard(text: string): Promise<boolean> {
