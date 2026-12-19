@@ -163,19 +163,77 @@ interface InkMetrics {
   width: number;
   /** Distance from the alignment point to the centre of the ink. */
   offset: number;
+  ascent: number;
+  descent: number;
 }
 
 function measureInk(ctx: CanvasRenderingContext2D, text: string): InkMetrics {
   const metrics = ctx.measureText(text);
   const left = metrics.actualBoundingBoxLeft;
   const right = metrics.actualBoundingBoxRight;
+  const ascent =
+    typeof metrics.actualBoundingBoxAscent === 'number'
+      ? metrics.actualBoundingBoxAscent
+      : metrics.fontBoundingBoxAscent ?? ctx.measureText('M').width;
+  const descent =
+    typeof metrics.actualBoundingBoxDescent === 'number'
+      ? metrics.actualBoundingBoxDescent
+      : metrics.fontBoundingBoxDescent ?? 0;
 
   if (typeof left === 'number' && typeof right === 'number') {
     const width = Math.max(1, left + right);
-    return { width, offset: (right - left) / 2 };
+    return { width, offset: (right - left) / 2, ascent, descent };
   }
 
-  return { width: Math.max(1, metrics.width || 1), offset: 0 };
+  return {
+    width: Math.max(1, metrics.width || 1),
+    offset: 0,
+    ascent,
+    descent,
+  };
+}
+
+/**
+ * The source artwork was enlarged 2x from a ~1116px print scan, and then
+ * JPEG-compressed. Dynamic text drawn directly at native canvas resolution
+ * looks noticeably sharper and cleaner than the surrounding artwork, which
+ * makes the ticket look edited. Rendering text through a half-resolution
+ * layer, enlarging it with nearest-neighbour pixels, softening it slightly and
+ * adding subtle per-pixel grain reproduces the same print/JPEG texture.
+ */
+const TEXT_LOW_RES_SCALE = 0.5;
+const TEXT_SOFTEN_BLUR = '0.25px';
+const TEXT_GRAIN_STRENGTH = 10;
+
+function hashTextSeed(text: string, centerX: number, baseline: number): number {
+  const source = `${text}|${centerX}|${baseline}`;
+  let seed = 2166136261;
+  for (let index = 0; index < source.length; index += 1) {
+    seed = Math.imul(seed ^ source.charCodeAt(index), 16777619);
+  }
+  return seed >>> 0;
+}
+
+function addPrintGrain(
+  imageData: ImageData,
+  text: string,
+  centerX: number,
+  baseline: number
+) {
+  const data = imageData.data;
+  let seed = hashTextSeed(text, centerX, baseline);
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] === 0) continue;
+    const noise = (random() + random() + random() - 1.5) * TEXT_GRAIN_STRENGTH;
+    data[i] = Math.max(0, Math.min(255, data[i] + noise));
+    data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + noise));
+    data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + noise));
+  }
 }
 
 /**
@@ -191,11 +249,11 @@ function drawFittedText(
   const text = (value ?? '').toString();
   if (!text.trim()) return;
 
-  ctx.save();
-  ctx.font = `${options.italic ? 'italic ' : ''}${options.weight ?? 'bold'} ${options.size}px ${options.family}`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'alphabetic';
+  const font = (size: number) =>
+    `${options.italic ? 'italic ' : ''}${options.weight ?? 'bold'} ${size}px ${options.family}`;
 
+  ctx.save();
+  ctx.font = font(options.size);
   const ink = measureInk(ctx, text);
   let scale = 1;
 
@@ -205,22 +263,73 @@ function drawFittedText(
     const maxScale = options.maxStretch ?? 1.12;
     scale = Math.min(Math.max(scale, minScale), maxScale);
   }
+  ctx.restore();
 
-  ctx.translate(options.centerX - ink.offset * scale, options.baseline);
-  if (scale !== 1) ctx.scale(scale, 1);
+  const strokeWidth = options.stroke && options.strokeWidth ? options.strokeWidth : 0;
+  const margin = Math.ceil(strokeWidth + 8);
+  const low = TEXT_LOW_RES_SCALE;
 
-  ctx.lineJoin = 'round';
-  ctx.miterLimit = 2;
+  const lowLeft = Math.floor(
+    (options.centerX - (ink.width * scale) / 2 - (strokeWidth * scale) / 2 - margin) * low
+  );
+  const lowTop = Math.floor(
+    (options.baseline - ink.ascent - strokeWidth / 2 - margin) * low
+  );
+  const lowRight = Math.ceil(
+    (options.centerX + (ink.width * scale) / 2 + (strokeWidth * scale) / 2 + margin) * low
+  );
+  const lowBottom = Math.ceil(
+    (options.baseline + ink.descent + strokeWidth / 2 + margin) * low
+  );
+  const lowWidth = Math.max(1, lowRight - lowLeft);
+  const lowHeight = Math.max(1, lowBottom - lowTop);
+
+  const lowCanvas = document.createElement('canvas');
+  lowCanvas.width = lowWidth;
+  lowCanvas.height = lowHeight;
+  const lowCtx = lowCanvas.getContext('2d');
+  if (!lowCtx) return;
+
+  lowCtx.font = font(options.size * low);
+  lowCtx.textAlign = 'center';
+  lowCtx.textBaseline = 'alphabetic';
+  const lowInk = measureInk(lowCtx, text);
+  lowCtx.translate(
+    options.centerX * low - lowLeft - lowInk.offset * scale,
+    options.baseline * low - lowTop
+  );
+  if (scale !== 1) lowCtx.scale(scale, 1);
+  lowCtx.lineJoin = 'round';
+  lowCtx.miterLimit = 2;
 
   if (options.stroke && options.strokeWidth) {
-    ctx.strokeStyle = options.stroke;
-    ctx.lineWidth = options.strokeWidth;
-    ctx.strokeText(text, 0, 0);
+    lowCtx.strokeStyle = options.stroke;
+    lowCtx.lineWidth = options.strokeWidth * low;
+    lowCtx.strokeText(text, 0, 0);
   }
 
-  ctx.fillStyle = options.color;
-  ctx.fillText(text, 0, 0);
-  ctx.restore();
+  lowCtx.fillStyle = options.color;
+  lowCtx.fillText(text, 0, 0);
+
+  const destWidth = lowWidth * 2;
+  const destHeight = lowHeight * 2;
+  const textCanvas = document.createElement('canvas');
+  textCanvas.width = destWidth;
+  textCanvas.height = destHeight;
+  const textCtx = textCanvas.getContext('2d');
+  if (!textCtx) return;
+
+  textCtx.imageSmoothingEnabled = false;
+  if ('filter' in textCtx) {
+    textCtx.filter = `blur(${TEXT_SOFTEN_BLUR})`;
+  }
+  textCtx.drawImage(lowCanvas, 0, 0, destWidth, destHeight);
+
+  const pixels = textCtx.getImageData(0, 0, destWidth, destHeight);
+  addPrintGrain(pixels, text, options.centerX, options.baseline);
+  textCtx.putImageData(pixels, 0, 0);
+
+  ctx.drawImage(textCanvas, lowLeft * 2, lowTop * 2);
 }
 
 /* ------------------------------------------------------------------ */

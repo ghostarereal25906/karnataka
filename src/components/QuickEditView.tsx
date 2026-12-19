@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { PrizeNumbers, PrizeCategory, DrawInfo } from '../types/lottery';
-import { formatClipboardText, copyToClipboard } from '../utils/clipboardHelper';
+import { formatClipboardText, formatClipboardHtml, copyToClipboard } from '../utils/clipboardHelper';
 import { ClipboardCopy, Check, AlertCircle } from 'lucide-react';
 
 interface QuickEditViewProps {
@@ -49,7 +49,8 @@ export const QuickEditView: React.FC<QuickEditViewProps> = ({
   const handleCopyAll = async () => {
     setCopying(true);
     const text = formatClipboardText(drawInfo, prizeNumbers);
-    const success = await copyToClipboard(text);
+    const html = formatClipboardHtml(drawInfo, prizeNumbers);
+    const success = await copyToClipboard(text, html);
     setCopying(false);
 
     if (success) {
